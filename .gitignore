@@ -1,0 +1,53 @@
+# Gizli bilgiler
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Veri setleri, modeller ve kişisel kayıtlar (repoya girmez)
+ml/data/
+ml/models/
+ml/runs/
+recordings/
+*.wav
+*.mp3
+*.mp4
+*.webm
+*.task
+*.joblib
+*.onnx
+
+# Unity
+unity/**/[Ll]ibrary/
+unity/**/[Tt]emp/
+unity/**/[Oo]bj/
+unity/**/[Bb]uild/
+unity/**/[Bb]uilds/
+unity/**/[Ll]ogs/
+unity/**/[Uu]ser[Ss]ettings/
+unity/**/*.csproj
+unity/**/*.sln
+unity/**/*.slnx
+frontend/public/unity/
+
+# Editör ve işletim sistemi
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.claude/
+Thumbs.db
+desktop.ini
+.DS_Store

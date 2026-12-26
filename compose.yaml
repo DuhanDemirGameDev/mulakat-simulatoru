@@ -1,0 +1,32 @@
+# Yerel geliştirme servisleri. Web ve API doğrudan bilgisayarda çalışır.
+name: mulakat
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mulakat
+      POSTGRES_PASSWORD: mulakat_local
+      POSTGRES_DB: mulakat
+    ports:
+      # 5432, bilgisayarda kurulu bir PostgreSQL ile çakışmasın diye 5433
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mulakat -d mulakat"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Parola sıfırlama e-postaları Aşama 4'te kullanılır:
+  # docker compose --profile mail up -d
+  mail:
+    image: axllent/mailpit:v1.27
+    profiles: ["mail"]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db-data:
