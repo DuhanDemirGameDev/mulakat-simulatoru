@@ -29,8 +29,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: ${{ env.UV_VERSION }}
-      # Azure Speech SDK ve MediaPipe'ın istediği sistem kütüphaneleri
-      - run: sudo apt-get update && sudo apt-get install -y libasound2t64 libegl1 libgles2
+      # Azure Speech SDK, OpenCV ve MediaPipe'ın istediği sistem kütüphaneleri
+      - run: sudo apt-get update && sudo apt-get install -y libasound2t64 libegl1 libgl1 libgles2 libglib2.0-0t64
       - run: docker compose up -d --wait db
       - run: uv sync --all-packages
       - run: uv run --no-sync ruff check .
