@@ -1,0 +1,11 @@
+{
+  "note": "Kişi bazlı sabit bölünme (seed 42). test yalnız son değerlendirmede kullanılır.",
+  "test": [11, 12, 15, 16],
+  "folds": [
+    [5, 6, 17, 20],
+    [13, 14, 19, 22],
+    [7, 10, 18, 23],
+    [1, 4, 8, 9],
+    [2, 3, 21, 24]
+  ]
+}

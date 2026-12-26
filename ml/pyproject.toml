@@ -1,0 +1,21 @@
+[project]
+name = "mulakat-ml"
+version = "0.1.0"
+description = "Yüz ifadesi örüntüsü deneyleri"
+requires-python = "==3.13.*"
+dependencies = [
+  "numpy>=2.4,<3",
+  "pandas>=3.1,<4",
+  "scikit-learn>=1.10,<1.11",
+  "xgboost>=3.5,<4",
+  # mediapipe, OpenCV'yi kendisi getirir; ayrı opencv paketi eklenmez (cv2 çakışır)
+  "mediapipe>=1.5,<2",
+  "pyyaml>=6,<7",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "mulakat_ml"

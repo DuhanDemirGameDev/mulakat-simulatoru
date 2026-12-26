@@ -1,0 +1,24 @@
+[project]
+name = "mulakat-backend"
+version = "0.1.0"
+description = "Mülakat simülatörü API sunucusu"
+requires-python = "==3.13.*"
+dependencies = [
+  "fastapi>=0.168,<0.169",
+  "uvicorn[standard]>=0.35",
+  "pydantic-settings>=2.16,<3",
+  "sqlalchemy>=2.1,<2.2",
+  "alembic>=1.16,<2",
+  "psycopg[binary]>=3.3,<4",
+  # Konuşma ve akustik analiz (YB-08)
+  "azure-cognitiveservices-speech>=1.53,<2",
+  "librosa>=1.1,<2",
+]
+
+[build-system]
+requires = ["uv_build>=0.14,<0.15"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""

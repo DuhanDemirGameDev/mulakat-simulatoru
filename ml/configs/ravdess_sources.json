@@ -1,0 +1,12 @@
+{
+  "dataset": "RAVDESS (video, konuşma), https://zenodo.org/records/1188976",
+  "license": "CC BY-NC-SA 4.0",
+  "features_version": "v1",
+  "expected_rows": 7195,
+  "expected_videos": 1440,
+  "sha256": {
+    "ravdess_features.csv": "3c966471a8b84572b3d8f702fc2297590d87cba27714d3d3892a29ecd3e35888",
+    "ravdess_features.py": "943ec24cb489f106f2c6217e84061cf1237c002d129105555e8c79889f62e51e",
+    "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff"
+  }
+}

@@ -1,0 +1,39 @@
+[project]
+name = "mulakat-simulatoru"
+version = "0.1.0"
+description = "Yapay Zekâ ve Görüntü İşleme Destekli 3D Mülakat Simülatörü"
+requires-python = "==3.13.*"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["backend", "ml"]
+
+[dependency-groups]
+dev = ["pytest>=9", "httpx2", "ruff>=0.14"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "ml/tests"]
+addopts = "--strict-markers --import-mode=importlib"
+markers = [
+  "integration: çalışan PostgreSQL gerektirir (docker compose up -d)",
+  "mul(id): testin doğruladığı SRS gereksinimi",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["ml/src/mulakat_ml/legacy"]
+src = ["backend", "ml/src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "PTH"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.ruff.lint.isort]
+# backend/alembic klasörü, alembic paketiyle karıştırılmasın
+known-third-party = ["alembic"]
