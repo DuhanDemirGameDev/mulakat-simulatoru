@@ -112,7 +112,7 @@ test('özgeçmiş olmadan hazırlığa geçilir ve taslak geri dönüşte korunu
   chooseOptions()
   expect(cv()).toHaveValue('')
   fireEvent.click(screen.getByRole('button', { name: 'Hazırlığa Geç' }))
-  expect(await screen.findByRole('heading', { name: 'Mülakat Hazırlığı' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Mülakata Hazırlan' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/mulakat/hazirlik')
   await act(() => router.navigate('/mulakat/yeni'))
   expect(await screen.findByRole('heading', { name: 'Yeni Mülakat' })).toBeInTheDocument()
@@ -132,7 +132,7 @@ test('özgeçmiş seçimi taslağı korur ve hazırlığa geçer', async () => {
   expect(mode()).toBeChecked()
   expect(screen.getByLabelText(/İlan başlığı/)).toHaveValue('Uzman ilanı')
   fireEvent.click(screen.getByRole('button', { name: 'Hazırlığa Geç' }))
-  expect(await screen.findByRole('heading', { name: 'Mülakat Hazırlığı' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Mülakata Hazırlan' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/mulakat/hazirlik')
 })
 

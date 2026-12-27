@@ -11,10 +11,10 @@ import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
+import { InterviewSteps } from './InterviewSteps'
 import { useInterviewDraft } from './InterviewDraftProvider'
 import { interviewModes, roles } from './draft'
 
-const steps = ['Yapılandırma', 'Hazırlık', 'Mülakat']
 const selectStyle = 'min-h-11 w-full min-w-0 rounded-control border border-input bg-card px-3 py-2 text-sm shadow-xs aria-invalid:border-error'
 
 export function InterviewConfigurationPage() {
@@ -52,21 +52,7 @@ export function InterviewConfigurationPage() {
           Hedef pozisyonu, görüşme biçimini ve kullanmak istediğin özgeçmişi belirle.
         </p>
       </div>
-      <ol aria-label="Mülakat adımları" className="grid grid-cols-3 gap-1 rounded-card border border-border bg-card p-2 shadow-sm sm:gap-2">
-        {steps.map((step, index) => (
-          <li key={step} aria-current={index === 0 ? 'step' : undefined}
-            className={cn(
-              'flex min-w-0 flex-col items-center gap-1.5 rounded-control px-1 py-2 text-center text-xs sm:flex-row sm:gap-2 sm:px-3 sm:text-left sm:text-sm',
-              index === 0 ? 'bg-primary-light font-semibold text-primary-hover' : 'font-medium text-muted-foreground',
-            )}
-          >
-            <span className={cn('grid size-5 shrink-0 place-items-center rounded-full text-xs sm:size-6', index === 0 ? 'bg-primary text-white' : 'bg-background text-foreground')}>
-              {index + 1}
-            </span>
-            {step}
-          </li>
-        ))}
-      </ol>
+      <InterviewSteps current={0} />
       <form aria-label="Mülakat yapılandırması" onSubmit={submit} noValidate className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-5">
           <Card>

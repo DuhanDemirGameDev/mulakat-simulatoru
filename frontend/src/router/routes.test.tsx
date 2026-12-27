@@ -52,7 +52,6 @@ test.each([
 
 test.each([
   ['/mulakat/yeni', 'Yeni Mülakat'],
-  ['/mulakat/hazirlik', 'Mülakat Hazırlığı'],
   ['/mulakat/ornek/rapor', 'Mülakat Raporu'],
   ['/gecmis', 'Mülakat Geçmişi'],
   ['/profil', 'Profilim'],
@@ -61,6 +60,13 @@ test.each([
   renderRoute(path)
   expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
   expect(within(screen.getByRole('banner')).getByText(heading)).toBeInTheDocument()
+})
+
+test('doğrudan hazırlık rotası uygulama yerleşiminde yapılandırmaya dönüş sunar', () => {
+  renderRoute('/mulakat/hazirlik')
+  expect(screen.getByRole('heading', { name: 'Mülakata Hazırlan' })).toBeInTheDocument()
+  expect(within(screen.getByRole('banner')).getByText('Mülakat Hazırlığı')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Yapılandırmaya Dön' })).toHaveAttribute('href', '/mulakat/yeni')
 })
 
 test('bilinmeyen rota Türkçe 404 ve ana sayfaya dönüş bağlantısı gösterir', async () => {

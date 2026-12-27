@@ -27,6 +27,13 @@ export type InterviewDraft = {
 
 export type PreparationConfiguration = InterviewDraft & { roleId: RoleId; mode: InterviewMode }
 
+export type DeviceReadiness = { microphone: boolean; camera: boolean }
+export type DemoInterviewHandoff = {
+  sessionId: string
+  configuration: PreparationConfiguration
+  readiness: DeviceReadiness
+}
+
 export const initialDraft: InterviewDraft = {
   roleId: '', jobTitle: '', language: 'tr', mode: '', cvId: null,
 }
