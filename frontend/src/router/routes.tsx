@@ -5,6 +5,7 @@ import { App } from '@/App'
 import { LoginPage } from '@/auth/LoginPage'
 import { RegistrationPage } from '@/auth/RegistrationPage'
 import { PagePlaceholder } from '@/components/PagePlaceholder'
+import { DashboardPage } from '@/dashboard/DashboardPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { FocusedLayout } from '@/layouts/FocusedLayout'
@@ -15,7 +16,7 @@ function pageRoute(page: Page): RouteObject {
   return {
     path: page.path,
     handle: { title: page.title },
-    element: <PagePlaceholder {...page} />,
+    element: page.path === '/panel' ? <DashboardPage /> : <PagePlaceholder {...page} />,
   }
 }
 

@@ -68,5 +68,14 @@ Masaüstünde (1024 px ve üzeri) kenar menüsü 256 px genişlikten 72 px simge
 
 - Girişte e-posta biçimi ve şifrenin girilmiş olması denetlenir. Kayıtta ad ve soyad boş bırakılamaz, e-posta biçimi denetlenir ve şifre tekrarı eşleşmelidir. Ad alanları Türkçe karakterleri kabul eder.
 - Akademik SRS ve SDD bu depoda bulunmadığından kayıt için geçici en az sekiz karakter kuralı uygulanır. Gerçek entegrasyonda hesap alanlarını ve bu kuralı sunucu sözleşmesiyle eşleştirin.
-- Geliştirme demosu yalnızca örnek bilgilerle kullanılır. Geçerli giriş formu mevcut `/panel` yer tutucusuna gider. Geçerli kayıt formu demo tamamlandı mesajını ve giriş bağlantısını gösterir. Tarayıcı kalıcı depolamasına veri yazılmaz ve API isteği yapılmaz.
+- Geliştirme demosu yalnızca örnek bilgilerle kullanılır. Geçerli giriş formu `/panel` sayfasına gider. Geçerli kayıt formu demo tamamlandı mesajını ve giriş bağlantısını gösterir. Tarayıcı kalıcı depolamasına veri yazılmaz ve API isteği yapılmaz.
 - Üretim derlemesinde formlar devre dışıdır. Gerçek entegrasyonda `LoginPage` ve `RegistrationPage` gönderim işleyicilerine onaylı API sözleşmesini bağlayın ve sunucu doğrulama hatalarını ilgili alanlara aktarın.
+
+## Ana sayfa
+
+`DashboardPage`, karşılama ve yeni mülakat bağlantısının ardından özet kartlarını, içerik puanı grafiğini, hızlı işlemleri ve son mülakatları gösterir. Rapor bağlantıları kayıt kimliğini kullanır.
+
+- [interviews.ts](../frontend/src/dashboard/interviews.ts) örnek kayıtları ve özet hesaplarını içerir. Sayım ve süre sadece tamamlanan mülakatlardan, ortalama yalnızca içerik puanı olan tamamlanmış mülakatlardan hesaplanır. Son mülakatlar yeniden eskiye sıralanır ve beş kayıtla sınırlıdır.
+- Recharts grafiği puanlı kayıtları eskiden yeniye 0–100 ölçeğinde gösterir. Nokta ayrıntıları klavye ve işaretçiyle açılabilir. Okuyucular için tarih ve puan özeti bulunur. Tek puan tek nokta olarak, puansız durumda açıklayıcı boş durum olarak gösterilir.
+- Geliştirmede `/panel` etiketlenmiş örnek veriyi, `/panel?durum=yeni` boş durumu açar. Üretimde örnek kayıtlar kullanılmaz. Boş durumda sayı ve süre sıfırdır, ortalama için “Puan yok” gösterilir ve ilk mülakata bağlantı sunulur.
+- Gerçek entegrasyonda `DashboardPage` için onaylı API verisini `InterviewRecord` biçimine eşleyin. Özet kuralları, tarih sıralaması ve görünüm aynı veri kümesini kullanır.

@@ -69,5 +69,5 @@ test('bilinmeyen rota Türkçe 404 ve ana sayfaya dönüş bağlantısı göster
 
   fireEvent.click(screen.getByRole('link', { name: 'Ana sayfaya dön' }))
 
-  expect(await screen.findByRole('heading', { name: 'Ana Sayfa' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Hoş geldiniz!' })).toBeInTheDocument()
 })

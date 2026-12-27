@@ -71,7 +71,7 @@ test('geçerli giriş demosu panele gider', async () => {
 
   fireEvent.click(screen.getByRole('button', { name: 'Giriş Yap' }))
 
-  expect(await screen.findByRole('heading', { name: 'Ana Sayfa' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Hoş geldiniz!' })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/panel')
 })
 

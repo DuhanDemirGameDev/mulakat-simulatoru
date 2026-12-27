@@ -13,6 +13,7 @@ Doğrudan kullanılan başlıca bileşenler. Kesin sürümler `uv.lock` ve `fron
 | XGBoost | Apache-2.0 | ML |
 | MediaPipe ve Face Landmarker modeli | Apache-2.0 | Yüz özellikleri; model dosyası repoda değil |
 | React, React Router, Vite, Vitest, Tailwind CSS | MIT | Arayüz |
+| Recharts | MIT | Mülakat içerik puanı grafiği |
 | shadcn/ui, Radix UI, class-variance-authority, clsx, tailwind-merge | MIT | Arayüz bileşenleri ve sınıf yönetimi |
 | Lucide React | ISC | Arayüz simgeleri |
 | Inter Variable (Fontsource) | OFL-1.1 | Yerel arayüz yazı tipi |
