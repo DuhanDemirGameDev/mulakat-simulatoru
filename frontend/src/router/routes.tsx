@@ -2,12 +2,14 @@ import { lazy, Suspense } from 'react'
 import { Link, type RouteObject } from 'react-router'
 
 import { App } from '@/App'
+import { LoginPage } from '@/auth/LoginPage'
+import { RegistrationPage } from '@/auth/RegistrationPage'
 import { PagePlaceholder } from '@/components/PagePlaceholder'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { FocusedLayout } from '@/layouts/FocusedLayout'
 
-import { appPages, authPages, focusedPages, type Page } from './pages'
+import { appPages, focusedPages, type Page } from './pages'
 
 function pageRoute(page: Page): RouteObject {
   return {
@@ -26,7 +28,13 @@ const Preview = import.meta.env.DEV
 export const routes: RouteObject[] = [
   { path: '/', element: <App /> },
   { element: <AppLayout />, children: appPages.map(pageRoute) },
-  { element: <AuthLayout />, children: authPages.map(pageRoute) },
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: '/giris', element: <LoginPage /> },
+      { path: '/kayit', element: <RegistrationPage /> },
+    ],
+  },
   { element: <FocusedLayout />, children: focusedPages.map(pageRoute) },
   ...(Preview ? [{
     path: '/tasarim-sistemi',

@@ -61,3 +61,12 @@ Klavye odağı görünür kalmalıdır. Dekoratif Lucide simgelerine `aria-hidde
 Masaüstünde (1024 px ve üzeri) kenar menüsü 256 px genişlikten 72 px simge görünümüne daraltılabilir. Daha dar ekranlarda menü bir iletişim kutusunda açılır ve bağlantı seçildiğinde kapanır. Escape tuşu ve kapatma düğmesi de kullanılabilir. Profil alanındaki kullanıcı örnek veridir.
 
 `/` servis durumunu gösterir. `/tasarim-sistemi` yalnız Vite geliştirme sunucusunda açılır. Bilinmeyen adresler Türkçe 404 sayfasına gider. Üretim sunucusunda doğrudan sayfa erişimi için istemci rotalarını `index.html` dosyasına yönlendirin. API ve statik dosya isteklerini kendi yollarından sunun.
+
+## Giriş ve kayıt ekranları
+
+`AuthLayout`, `/giris` ve `/kayit` için ürün kimliğini ve form kartını paylaşır. Yerel SVG içeren `AuthVisualPanel` masaüstünde genişliğin %43'ünü kullanır ve dar ekranlarda gizlenir. `AuthHeader` ve `AuthField` başlıkları, etiketleri, açıklamaları ve şifre görünürlüğü denetimlerini ortaklaştırır.
+
+- Girişte e-posta biçimi ve şifrenin girilmiş olması denetlenir. Kayıtta ad ve soyad boş bırakılamaz, e-posta biçimi denetlenir ve şifre tekrarı eşleşmelidir. Ad alanları Türkçe karakterleri kabul eder.
+- Akademik SRS ve SDD bu depoda bulunmadığından kayıt için geçici en az sekiz karakter kuralı uygulanır. Gerçek entegrasyonda hesap alanlarını ve bu kuralı sunucu sözleşmesiyle eşleştirin.
+- Geliştirme demosu yalnızca örnek bilgilerle kullanılır. Geçerli giriş formu mevcut `/panel` yer tutucusuna gider. Geçerli kayıt formu demo tamamlandı mesajını ve giriş bağlantısını gösterir. Tarayıcı kalıcı depolamasına veri yazılmaz ve API isteği yapılmaz.
+- Üretim derlemesinde formlar devre dışıdır. Gerçek entegrasyonda `LoginPage` ve `RegistrationPage` gönderim işleyicilerine onaylı API sözleşmesini bağlayın ve sunucu doğrulama hatalarını ilgili alanlara aktarın.

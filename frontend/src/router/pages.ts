@@ -1,6 +1,6 @@
 import {
   BriefcaseBusiness, ChartNoAxesColumnIncreasing, CircleCheck, ClipboardCheck,
-  FileText, History, House, LogIn, MessagesSquare, Settings, UserRound, UserRoundPlus,
+  FileText, History, House, MessagesSquare, Settings, UserRound,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -21,11 +21,6 @@ export const appPages: Page[] = [
   { path: '/ayarlar', title: 'Ayarlar', description: 'Uygulama tercihlerinizi belirleyebileceksiniz.', icon: Settings, group: 'Hesap' },
   { path: '/mulakat/hazirlik', title: 'Mülakat Hazırlığı', description: 'Görüşmeden önce ortamınızı ve ekipmanınızı kontrol edebileceksiniz.', icon: ClipboardCheck },
   { path: '/mulakat/:id/rapor', title: 'Mülakat Raporu', description: 'Görüşmenize ilişkin geri bildirimleri ve gelişim önerilerini inceleyebileceksiniz.', icon: ChartNoAxesColumnIncreasing },
-]
-
-export const authPages: Page[] = [
-  { path: '/giris', title: 'Giriş Yap', description: 'Hesabınıza giriş yaparak mülakat çalışmalarınıza erişebileceksiniz.', icon: LogIn },
-  { path: '/kayit', title: 'Kayıt Ol', description: 'Mülakat çalışmalarınıza başlamak için bir hesap oluşturabileceksiniz.', icon: UserRoundPlus },
 ]
 
 export const focusedPages: Page[] = [

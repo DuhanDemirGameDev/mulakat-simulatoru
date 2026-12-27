@@ -40,8 +40,6 @@ test('kenar menüsü daraltılır ve bağlantıların erişilebilir adları koru
 })
 
 test.each([
-  ['/giris', 'Giriş Yap', 'max-w-lg'],
-  ['/kayit', 'Kayıt Ol', 'max-w-lg'],
   ['/mulakat/oturum/ornek', 'Mülakat Oturumu', 'max-w-3xl'],
   ['/mulakat/ornek/tamamlandi', 'Mülakat Tamamlandı', 'max-w-3xl'],
 ])('%s için uygun sade yerleşim açılır', (path, heading, layoutWidth) => {
