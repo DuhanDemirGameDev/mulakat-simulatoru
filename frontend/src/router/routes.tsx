@@ -1,0 +1,52 @@
+import { lazy, Suspense } from 'react'
+import { Link, type RouteObject } from 'react-router'
+
+import { App } from '@/App'
+import { PagePlaceholder } from '@/components/PagePlaceholder'
+import { AppLayout } from '@/layouts/AppLayout'
+import { AuthLayout } from '@/layouts/AuthLayout'
+import { FocusedLayout } from '@/layouts/FocusedLayout'
+
+import { appPages, authPages, focusedPages, type Page } from './pages'
+
+function pageRoute(page: Page): RouteObject {
+  return {
+    path: page.path,
+    handle: { title: page.title },
+    element: <PagePlaceholder {...page} />,
+  }
+}
+
+const Preview = import.meta.env.DEV
+  ? lazy(() => import('@/dev/DesignSystemPreview').then(({ DesignSystemPreview }) => ({
+      default: DesignSystemPreview,
+    })))
+  : null
+
+export const routes: RouteObject[] = [
+  { path: '/', element: <App /> },
+  { element: <AppLayout />, children: appPages.map(pageRoute) },
+  { element: <AuthLayout />, children: authPages.map(pageRoute) },
+  { element: <FocusedLayout />, children: focusedPages.map(pageRoute) },
+  ...(Preview ? [{
+    path: '/tasarim-sistemi',
+    element: (
+      <Suspense fallback={<p role="status" className="p-6">Tasarım sistemi yükleniyor…</p>}>
+        <Preview />
+      </Suspense>
+    ),
+  }] : []),
+  {
+    path: '*',
+    element: (
+      <main className="mx-auto grid min-h-dvh max-w-lg content-center justify-items-start gap-4 px-6 py-8">
+        <span className="text-sm font-semibold text-primary">404</span>
+        <h1 className="text-3xl font-semibold tracking-tight">Sayfa bulunamadı</h1>
+        <p className="text-muted-foreground">Bu adrese ait bir sayfa bulunamadı.</p>
+        <Link className="rounded-control text-sm font-semibold text-primary-hover underline underline-offset-4" to="/panel">
+          Ana sayfaya dön
+        </Link>
+      </main>
+    ),
+  },
+]

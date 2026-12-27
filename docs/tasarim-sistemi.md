@@ -47,3 +47,17 @@ shadcn/ui New York bileşenleri, bu projeye uyarlanmış kaynak dosyalar olarak 
 | `Checkbox` | Etiketi `htmlFor` ile bağlayın. Kontrollü kullanımda `checked` ve `onCheckedChange` kullanın. |
 
 Klavye odağı görünür kalmalıdır. Dekoratif Lucide simgelerine `aria-hidden="true"`, yalnız simge içeren etkileşimli öğelere anlaşılır bir erişilebilir ad verin. Durumu sadece renk veya simgeyle aktarmayın. Animasyonlar azaltılmış hareket tercihine uyar.
+
+## Rotalar ve ortak yerleşimler
+
+[routes.tsx](../frontend/src/router/routes.tsx) React Router rota ağacını tanımlar. [pages.ts](../frontend/src/router/pages.ts) geçici sayfa başlıklarını, açıklamalarını ve gezinme gruplarını tutar. Ana yerleşimde üst çubuk başlığı etkin rotadan alınır. Yerleşimler sayfaları `Outlet` üzerinden gösterir.
+
+| Yerleşim | Rotalar |
+| --- | --- |
+| `AppLayout` | `/panel`, `/mulakat/yeni`, `/ozgecmisler`, `/mulakat/hazirlik`, `/mulakat/:id/rapor`, `/gecmis`, `/profil`, `/ayarlar` |
+| `AuthLayout` | `/giris`, `/kayit` |
+| `FocusedLayout` | `/mulakat/oturum/:id`, `/mulakat/:id/tamamlandi` |
+
+Masaüstünde (1024 px ve üzeri) kenar menüsü 256 px genişlikten 72 px simge görünümüne daraltılabilir. Daha dar ekranlarda menü bir iletişim kutusunda açılır ve bağlantı seçildiğinde kapanır. Escape tuşu ve kapatma düğmesi de kullanılabilir. Profil alanındaki kullanıcı örnek veridir.
+
+`/` servis durumunu gösterir. `/tasarim-sistemi` yalnız Vite geliştirme sunucusunda açılır. Bilinmeyen adresler Türkçe 404 sayfasına gider. Üretim sunucusunda doğrudan sayfa erişimi için istemci rotalarını `index.html` dosyasına yönlendirin. API ve statik dosya isteklerini kendi yollarından sunun.
