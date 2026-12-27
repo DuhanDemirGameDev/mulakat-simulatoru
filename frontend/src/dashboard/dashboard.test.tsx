@@ -91,5 +91,8 @@ test.each([
   const router = open()
   fireEvent.click(screen.getByRole('link', { name }))
   expect(router.state.location.pathname).toBe(path)
-  expect(await screen.findByText('Geliştirme aşamasında')).toBeInTheDocument()
+  const heading = path === '/mulakat/yeni' ? 'Yeni Mülakat'
+    : path === '/ozgecmisler' ? 'Özgeçmişlerim' : null
+  if (heading) expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+  else expect(await screen.findByText('Geliştirme aşamasında')).toBeInTheDocument()
 })

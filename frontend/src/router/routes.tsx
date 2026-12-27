@@ -1,22 +1,32 @@
 import { lazy, Suspense } from 'react'
 import { Link, type RouteObject } from 'react-router'
+import type { ReactElement } from 'react'
 
 import { App } from '@/App'
 import { LoginPage } from '@/auth/LoginPage'
 import { RegistrationPage } from '@/auth/RegistrationPage'
 import { PagePlaceholder } from '@/components/PagePlaceholder'
+import { CVManagementPage } from '@/cv/CVManagementPage'
 import { DashboardPage } from '@/dashboard/DashboardPage'
+import { InterviewConfigurationPage } from '@/interview/InterviewConfigurationPage'
+import { InterviewDraftProvider } from '@/interview/InterviewDraftProvider'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { FocusedLayout } from '@/layouts/FocusedLayout'
 
 import { appPages, focusedPages, type Page } from './pages'
 
+const implementedPages: Readonly<Partial<Record<string, ReactElement>>> = {
+  '/panel': <DashboardPage />,
+  '/ozgecmisler': <CVManagementPage />,
+  '/mulakat/yeni': <InterviewConfigurationPage />,
+}
+
 function pageRoute(page: Page): RouteObject {
   return {
     path: page.path,
     handle: { title: page.title },
-    element: page.path === '/panel' ? <DashboardPage /> : <PagePlaceholder {...page} />,
+    element: implementedPages[page.path] ?? <PagePlaceholder {...page} />,
   }
 }
 
@@ -28,7 +38,10 @@ const Preview = import.meta.env.DEV
 
 export const routes: RouteObject[] = [
   { path: '/', element: <App /> },
-  { element: <AppLayout />, children: appPages.map(pageRoute) },
+  {
+    element: <InterviewDraftProvider><AppLayout /></InterviewDraftProvider>,
+    children: appPages.map(pageRoute),
+  },
   {
     element: <AuthLayout />,
     children: [

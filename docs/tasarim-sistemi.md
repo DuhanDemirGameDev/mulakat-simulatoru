@@ -79,3 +79,13 @@ Masaüstünde (1024 px ve üzeri) kenar menüsü 256 px genişlikten 72 px simge
 - Recharts grafiği puanlı kayıtları eskiden yeniye 0–100 ölçeğinde gösterir. Nokta ayrıntıları klavye ve işaretçiyle açılabilir. Okuyucular için tarih ve puan özeti bulunur. Tek puan tek nokta olarak, puansız durumda açıklayıcı boş durum olarak gösterilir.
 - Geliştirmede `/panel` etiketlenmiş örnek veriyi, `/panel?durum=yeni` boş durumu açar. Üretimde örnek kayıtlar kullanılmaz. Boş durumda sayı ve süre sıfırdır, ortalama için “Puan yok” gösterilir ve ilk mülakata bağlantı sunulur.
 - Gerçek entegrasyonda `DashboardPage` için onaylı API verisini `InterviewRecord` biçimine eşleyin. Özet kuralları, tarih sıralaması ve görünüm aynı veri kümesini kullanır.
+
+## Özgeçmişler ve mülakat yapılandırması
+
+`/ozgecmisler` geliştirmede yerel dosya kontrolü ve iki sentetik kayıt sunar. Dosya seçici ve sürükle-bırak, tek bir PDF veya DOCX kabul eder. Uzantı, tarayıcının bildirdiği tür (belirtilmişse), boş dosya ve geçici 5 MiB sınırı denetlenir. Bunlar kullanıcı arayüzü kontrolleridir. Sunucu gelecekte boyut, tür ve içeriği bağımsız olarak doğrulamalıdır.
+
+- Yerel seçimde yalnız dosya adı, biçim ve boyut ekranda tutulur. Dosya içeriği okunmaz, dosya nesnesi saklanmaz ve ağ isteği yapılmaz. Yerel dosya seçimi örnek kayıt listesine veya mülakat taslağına eklenmez. Sentetik kayıtlar ayrıştırılmış belge olarak sunulmaz. Üretimde dosya seçimi ve sentetik liste yoktur.
+- `/mulakat/yeni` hedef rol, isteğe bağlı en fazla 120 karakterlik ilan başlığı, sabit Türkçe dili, mod ve isteğe bağlı örnek özgeçmiş seçimi sunar. Rol seçimi teknik karar B-01'i izler (MUL_UI_05, MUL_DataSpec_02, SDD Tablo 6). Rol kimlikleri geçicidir. Mülakat türü ve zorluk düzeyi doğrulanmış seçenekler sağlandığında eklenebilir.
+- Kameralı ve sesli mod mikrofon ve kamera, yalnızca sesli mod mikrofon gerektirir. Bu ekranlar cihaz izni istemez. Bu akış MUL_User_02, MUL_User_03, MUL_User_04 ve MUL_User_06 için hazırlığa temel sağlar.
+- `InterviewDraftProvider` kayıtları, seçimi ve taslağı ortak uygulama yerleşiminde bellekte tutar. Geliştirmede geçerli gönderim tipli `preparation` durumunu doldurur ve mevcut hazırlık yer tutucusuna gider. Kayıt kaldırılırsa ilgili seçim temizlenir. Yenileme geçici durumu sıfırlar. Üretimde hazırlığa gönderim devre dışıdır.
+- SRS 1.2.1–1.2.3 ve 1.3.2 ile SDD'nin tam metni bu depoda bulunmaz. FE-P06 özeti ve teknik kararlar kullanılmıştır. Gerçek entegrasyonda rol kataloğunu ve dosya limitini API sözleşmesine bağlayın. MUL_User_01 ve MUL_Mode_06 için sunucu kimlik doğrulaması ve yetkilendirmesi eklenmelidir. CV işleme entegrasyonunda B-07, MUL_CV_03 ve SDD 5.4'teki sunucu ayıklama ve kullanıcı onayı kararını uygulayın.
