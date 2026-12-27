@@ -1,1 +1,72 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+:root {
+  color-scheme: light;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --secondary: #818cf8;
+  --accent: #14b8a6;
+  --background: #f8fafc;
+  --card: #ffffff;
+  --foreground: #1e293b;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --info: #0284c7;
+  /* Koyu durum metinleri ve belirgin form sınırları. */
+  --success-foreground: #166534;
+  --warning-foreground: #92400e;
+  --error-foreground: #991b1b;
+  --info-foreground: #075985;
+  --success-surface: #f0fdf4;
+  --warning-surface: #fffbeb;
+  --error-surface: #fef2f2;
+  --info-surface: #f0f9ff;
+  --input: #7a899e;
+  --control-radius: 8px;
+  --card-radius: 12px;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, 'Segoe UI', sans-serif;
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error-foreground: var(--error-foreground);
+  --color-info-foreground: var(--info-foreground);
+  --color-success-surface: var(--success-surface);
+  --color-warning-surface: var(--warning-surface);
+  --color-error-surface: var(--error-surface);
+  --color-info-surface: var(--info-surface);
+  --radius-control: var(--control-radius);
+  --radius-card: var(--card-radius);
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+}

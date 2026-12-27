@@ -1,0 +1,49 @@
+# Modern Indigo tasarım sistemi
+
+Geliştirme sunucusunda [tasarım sistemi önizlemesini](http://localhost:5173/tasarim-sistemi) açın. Örnekler Türkçedir. Önizleme geliştirme derlemesinde bulunur ve üretim paketine girmez.
+
+## Renkler
+
+Renk değerleri [src/index.css](../frontend/src/index.css) dosyasındaki `:root` bloğunda tanımlanır. Bir palet değişikliğinde CSS değişkenlerini burada güncelleyin. `@theme inline` eşlemeleri, `bg-primary`, `text-muted-foreground` ve `border-border` gibi Tailwind sınıflarını aynı değişkenlere bağlar.
+
+| Kullanım | CSS değişkeni | Değer |
+| --- | --- | --- |
+| Ana renk | `--primary` | `#4F46E5` |
+| Ana renk, üzerine gelme | `--primary-hover` | `#4338CA` |
+| Açık indigo | `--primary-light` | `#EEF2FF` |
+| İkincil | `--secondary` | `#818CF8` |
+| Vurgu | `--accent` | `#14B8A6` |
+| Arka plan | `--background` | `#F8FAFC` |
+| Kart yüzeyi | `--card` | `#FFFFFF` |
+| Ana metin | `--foreground` | `#1E293B` |
+| İkincil metin | `--muted-foreground` | `#64748B` |
+| Kenarlık | `--border` | `#E2E8F0` |
+| Başarı | `--success` | `#16A34A` |
+| Uyarı | `--warning` | `#D97706` |
+| Hata | `--error` | `#DC2626` |
+| Bilgi | `--info` | `#0284C7` |
+
+Durum metinlerinde ilgili koyu `*-foreground` rengi ile açık `*-surface` yüzeyini birlikte kullanın. İkincil ve vurgu renklerini açık yüzeyde küçük metin için kullanmayın. Paleti değiştirirken normal metin için en az 4,5:1 kontrastı ve etkileşimli öğelerin sınırları ile odak göstergeleri için en az 3:1 kontrastı kontrol edin.
+
+## Tipografi ve yerleşim
+
+- Açık tema kullanılır. Yerel sunulan Inter Variable, Türkçe için Latin ve Latin Extended alt kümelerini içerir. Yedekler sistem yazı tipleridir.
+- Gövde metni 16 px, form etiketleri ve yardımcı metin 14 px, kısa durum etiketleri 12 px. Sayfada bir `h1`, bölüm başlıklarında sıralı `h2` ve `h3` kullanın.
+- Boşluklar 4 px ölçeğindedir. Formda 8–16 px, kart içinde 20–24 px ve bölümler arasında 24 px tipik değerlerdir. Kartlar 12 px, düğmeler ve form kontrolleri 8 px yarıçap kullanır.
+- Masaüstünde ilgili içerikleri yan yana gruplayın. Dar ekranda kolonları tek sütuna indirin, düğme gruplarının satır kırmasına izin verin ve yatay taşmayı kontrol edin.
+- Görünen metinler, doğrulama mesajları ve erişilebilir adlar Türkçe olmalıdır.
+
+## Bileşenler
+
+shadcn/ui New York bileşenleri, bu projeye uyarlanmış kaynak dosyalar olarak [src/components/ui](../frontend/src/components/ui) altında tutulur.
+
+| Bileşen | Kullanım |
+| --- | --- |
+| `Button` | `primary`, `secondary`, `outline`, `ghost`, `destructive`. Formu göndermek için `type="submit"` verin. Beklerken `loading` ve açıklayıcı metin kullanın. |
+| `Input`, `Label` | `id` ve `htmlFor` ile bağlayın. Hatalı alanda `aria-invalid` ve hata metninin kimliğini gösteren `aria-describedby` kullanın. |
+| `Card`, `Separator` | İçeriği `CardHeader` ve `CardContent` ile gruplayın. Başlık için yerel HTML başlık öğesi, anlamlı bölüm ayrımı için `Separator` kullanın. |
+| `Badge`, `Alert` | Durumu metinle belirtin. Dinamik bilgilendirmede `role="status"`, acil dinamik hatada `role="alert"` kullanın. |
+| `Skeleton` | Görsel yer tutucuyu, yükleme durumunu açıklayan erişilebilir metinle birlikte gösterin. |
+| `Checkbox` | Etiketi `htmlFor` ile bağlayın. Kontrollü kullanımda `checked` ve `onCheckedChange` kullanın. |
+
+Klavye odağı görünür kalmalıdır. Dekoratif Lucide simgelerine `aria-hidden="true"`, yalnız simge içeren etkileşimli öğelere anlaşılır bir erişilebilir ad verin. Durumu sadece renk veya simgeyle aktarmayın. Animasyonlar azaltılmış hareket tercihine uyar.
