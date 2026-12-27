@@ -1,5 +1,5 @@
 import { ArrowRight, ClipboardList, Mic, Video } from 'lucide-react'
-import { useRef, useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -18,7 +18,7 @@ import { interviewModes, roles } from './draft'
 const selectStyle = 'min-h-11 w-full min-w-0 rounded-control border border-input bg-card px-3 py-2 text-sm shadow-xs aria-invalid:border-error'
 
 export function InterviewConfigurationPage() {
-  const { draft, cvs, updateDraft, selectCv, savePreparation, resetDraft } = useInterviewDraft()
+  const { draft, cvs, initializeDraft, updateDraft, selectCv, savePreparation, resetDraft } = useInterviewDraft()
   const navigate = useNavigate()
   const [attempted, setAttempted] = useState(false)
   const roleInput = useRef<HTMLSelectElement>(null)
@@ -28,6 +28,10 @@ export function InterviewConfigurationPage() {
   const selectedCv = cvs.find((cv) => cv.id === draft.cvId)
   const role = roles.find((option) => option.id === draft.roleId)
   const mode = interviewModes.find((option) => option.id === draft.mode)
+
+  useEffect(() => {
+    initializeDraft()
+  }, [initializeDraft])
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()

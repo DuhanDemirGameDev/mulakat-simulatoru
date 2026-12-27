@@ -2,6 +2,8 @@ import { MessagesSquare } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 
+import { AccountAvatar } from '@/account/AccountAvatar'
+import { useAccountDemo } from '@/account/AccountDemoProvider'
 import { cn } from '@/lib/utils'
 import { appPages } from '@/router/pages'
 
@@ -11,6 +13,7 @@ export function Sidebar({ collapsed = false, closeControl }: {
   collapsed?: boolean
   closeControl?: ReactNode
 }) {
+  const { profile } = useAccountDemo()
   return (
     <div className="flex h-full min-h-0 flex-col bg-card">
       <div className={cn('flex min-h-16 shrink-0 items-center gap-3 border-b border-border px-4', collapsed && 'justify-center px-0')}>
@@ -51,20 +54,12 @@ export function Sidebar({ collapsed = false, closeControl }: {
         ))}
       </nav>
       <div className={cn('flex min-h-16 shrink-0 items-center gap-3 border-t border-border px-4', collapsed && 'justify-center px-0')}>
-        <UserInitials />
-        <div className={cn('grid gap-0.5', collapsed && 'sr-only')}>
-          <span className="text-sm font-semibold">Örnek Kullanıcı</span>
-          <span className="text-xs text-muted-foreground">Geçici profil</span>
+        <AccountAvatar />
+        <div className={cn('grid min-w-0 gap-0.5', collapsed && 'sr-only')}>
+          <span className="truncate text-sm font-semibold">{profile ? `${profile.firstName} ${profile.lastName}` : 'Hesap'}</span>
+          <span className="text-xs text-muted-foreground">{profile ? 'Örnek profil' : 'Bağlı hesap yok'}</span>
         </div>
       </div>
     </div>
-  )
-}
-
-export function UserInitials() {
-  return (
-    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-light text-xs font-semibold text-primary-hover">
-      ÖK
-    </span>
   )
 }

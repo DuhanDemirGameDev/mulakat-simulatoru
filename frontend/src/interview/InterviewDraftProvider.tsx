@@ -1,4 +1,6 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+
+import { useAccountDemo } from '@/account/AccountDemoProvider'
 
 import {
   demoCvs, initialDraft, interviewModes, roles,
@@ -12,6 +14,7 @@ import {
 type State = {
   cvs: readonly DemoCv[]
   draft: InterviewDraft
+  draftStarted: boolean
   preparation: PreparationConfiguration | null
   handoff: DemoRoomSession | null
   completion: DemoCompletion | null
@@ -21,6 +24,7 @@ type EditableDraft = Partial<Pick<InterviewDraft, 'roleId' | 'jobTitle' | 'mode'
 
 type DraftContext = State & {
   updateDraft: (changes: EditableDraft) => void
+  initializeDraft: () => void
   selectCv: (id: string | null) => void
   removeCv: (id: string) => void
   savePreparation: () => boolean
@@ -36,19 +40,28 @@ type DraftContext = State & {
 const Context = createContext<DraftContext | null>(null)
 
 export function InterviewDraftProvider({ children }: { children: ReactNode }) {
+  const { defaultMode } = useAccountDemo()
   const [state, setState] = useState<State>(() => ({
-    cvs: import.meta.env.DEV ? demoCvs : [], draft: initialDraft, preparation: null, handoff: null, completion: null,
+    cvs: import.meta.env.DEV ? demoCvs : [], draft: initialDraft, draftStarted: false,
+    preparation: null, handoff: null, completion: null,
   }))
 
+  const initializeDraft = useCallback(() => {
+    setState((previous) => previous.draftStarted ? previous : ({
+      ...previous, draftStarted: true, draft: { ...initialDraft, mode: defaultMode ?? '' },
+    }))
+  }, [defaultMode])
+
   function updateDraft(changes: EditableDraft) {
-    setState((previous) => ({ ...previous, draft: { ...previous.draft, ...changes }, preparation: null, handoff: null }))
+    setState((previous) => ({ ...previous, draftStarted: true, draft: { ...previous.draft, ...changes }, preparation: null, handoff: null }))
   }
 
   function selectCv(id: string | null) {
     if (!import.meta.env.DEV) return
     setState((previous) => {
       if (id !== null && !previous.cvs.some((cv) => cv.id === id)) return previous
-      return { ...previous, draft: { ...previous.draft, cvId: id }, preparation: null, handoff: null }
+      const draft: InterviewDraft = previous.draftStarted ? previous.draft : { ...initialDraft, mode: defaultMode ?? '' }
+      return { ...previous, draftStarted: true, draft: { ...draft, cvId: id }, preparation: null, handoff: null }
     })
   }
 
@@ -150,12 +163,12 @@ export function InterviewDraftProvider({ children }: { children: ReactNode }) {
   }
 
   function resetDraft() {
-    setState((previous) => ({ ...previous, draft: initialDraft, preparation: null, handoff: null }))
+    setState((previous) => ({ ...previous, draft: initialDraft, draftStarted: false, preparation: null, handoff: null }))
   }
 
   return (
     <Context value={{
-      ...state, updateDraft, selectCv, removeCv, savePreparation, switchPreparationToAudio,
+      ...state, initializeDraft, updateDraft, selectCv, removeCv, savePreparation, switchPreparationToAudio,
       startDemo, beginRoom, advanceRoom, switchRoomToAudio, finishRoom, resetDraft,
     }}>
       {children}

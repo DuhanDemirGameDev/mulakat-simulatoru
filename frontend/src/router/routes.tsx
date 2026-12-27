@@ -2,6 +2,9 @@ import { lazy, Suspense } from 'react'
 import { Link, Outlet, type RouteObject } from 'react-router'
 import type { ReactElement } from 'react'
 
+import { AccountDemoProvider } from '@/account/AccountDemoProvider'
+import { ProfilePage } from '@/account/ProfilePage'
+import { SettingsPage } from '@/account/SettingsPage'
 import { App } from '@/App'
 import { LoginPage } from '@/auth/LoginPage'
 import { RegistrationPage } from '@/auth/RegistrationPage'
@@ -23,6 +26,8 @@ import { appPages, focusedPages, type Page } from './pages'
 
 const implementedPages: Readonly<Partial<Record<string, ReactElement>>> = {
   '/panel': <DashboardPage />,
+  '/profil': <ProfilePage />,
+  '/ayarlar': <SettingsPage />,
   '/gecmis': <InterviewHistoryPage />,
   '/ozgecmisler': <CVManagementPage />,
   '/mulakat/yeni': <InterviewConfigurationPage />,
@@ -46,7 +51,7 @@ const Preview = import.meta.env.DEV
     })))
   : null
 
-export const routes: RouteObject[] = [
+const pageRoutes: RouteObject[] = [
   { path: '/', element: <App /> },
   {
     element: <InterviewDraftProvider><Outlet /></InterviewDraftProvider>,
@@ -84,3 +89,8 @@ export const routes: RouteObject[] = [
     ),
   },
 ]
+
+export const routes: RouteObject[] = [{
+  element: <AccountDemoProvider><Outlet /></AccountDemoProvider>,
+  children: pageRoutes,
+}]

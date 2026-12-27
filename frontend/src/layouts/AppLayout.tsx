@@ -2,11 +2,12 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
 
+import { AccountAvatar } from '@/account/AccountAvatar'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 import { MobileNavigation } from './MobileNavigation'
-import { Sidebar, UserInitials } from './Sidebar'
+import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false)
@@ -50,7 +51,7 @@ export function AppLayout() {
             </Button>
             <p className="text-sm font-semibold">{title}</p>
           </div>
-          <UserInitials />
+          <AccountAvatar />
         </header>
         <main ref={content} id="page-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <Outlet />

@@ -94,7 +94,8 @@ test.each([
   const heading = path === '/mulakat/yeni' ? 'Yeni Mülakat'
     : path === '/ozgecmisler' ? 'Özgeçmişlerim'
       : path === '/gecmis' ? 'Mülakat Geçmişi'
-      : path.endsWith('/rapor') ? 'Frontend Geliştirici' : null
+      : path === '/profil' ? 'Profilim'
+        : path.endsWith('/rapor') ? 'Frontend Geliştirici' : null
   if (heading) expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
   else expect(await screen.findByText('Geliştirme aşamasında')).toBeInTheDocument()
 })

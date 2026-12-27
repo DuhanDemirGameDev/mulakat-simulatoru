@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { checkCvFile, maxCvBytes } from '@/cv/files'
+import { AccountDemoProvider } from '@/account/AccountDemoProvider'
 import { routes } from '@/router/routes'
 
 import { InterviewDraftProvider, useInterviewDraft } from './InterviewDraftProvider'
@@ -164,7 +165,7 @@ test('hazırlık için onaylanan tipli durum seçili CV kaldırılınca geçersi
       </>
     )
   }
-  render(<InterviewDraftProvider><Probe /></InterviewDraftProvider>)
+  render(<AccountDemoProvider><InterviewDraftProvider><Probe /></InterviewDraftProvider></AccountDemoProvider>)
   for (const name of ['Ayarla', 'Seç', 'Onayla']) fireEvent.click(screen.getByRole('button', { name }))
   expect(screen.getByRole('status')).toHaveTextContent('"cvId":"ornek-cv-1"')
   fireEvent.click(screen.getByRole('button', { name: 'Kaldır' }))
