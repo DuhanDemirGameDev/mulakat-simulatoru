@@ -1,6 +1,7 @@
 import { demoInterviews } from '@/dashboard/interviews'
 
 import type { ContentAnalysis, ExpressionClass, ExpressionSlice, FeedbackReport, SpeechAnalysis, VisualAnalysis } from './types'
+import { hasExampleReport } from './reportAvailability'
 
 type ExampleAnalysis = {
   content: Omit<ContentAnalysis, 'score'>
@@ -85,12 +86,12 @@ const examples: Readonly<Partial<Record<string, ExampleAnalysis>>> = {
 
 export function getExampleReport(id: string): FeedbackReport | null {
   const record = demoInterviews.find((item) => item.id === id)
-  if (!record || record.status !== 'completed') return null
+  if (!hasExampleReport(record)) return null
   const example = examples[id]
   return {
     source: 'example',
     session: {
-      id: record.id, role: record.title, mode: record.mode, language: 'tr',
+      id: record.id, role: record.title, jobTitle: record.jobTitle, mode: record.mode, language: 'tr',
       elapsedMs: record.durationMinutes * 60_000, endedOn: record.completedOn, reason: record.status,
     },
     content: record.contentScore === undefined

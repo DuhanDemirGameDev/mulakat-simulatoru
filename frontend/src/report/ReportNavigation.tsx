@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, History } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
@@ -24,6 +24,9 @@ export function ReportActions() {
     <div className="flex flex-wrap items-center gap-2">
       <Link to="/panel" className="inline-flex min-h-11 items-center gap-2 rounded-control border border-input bg-card px-3 py-2 text-sm font-semibold hover:bg-background">
         <ArrowLeft aria-hidden="true" className="size-4 shrink-0" /> Ana Sayfaya Dön
+      </Link>
+      <Link to="/gecmis" className="inline-flex min-h-11 items-center gap-2 rounded-control border border-input bg-card px-3 py-2 text-sm font-semibold hover:bg-background">
+        <History aria-hidden="true" className="size-4 shrink-0" /> Mülakat Geçmişi
       </Link>
       <Link to="/mulakat/yeni" className="inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-3 py-2 text-sm font-semibold text-white hover:bg-primary-hover">
         Yeni Mülakat Başlat <ArrowRight aria-hidden="true" className="size-4 shrink-0" />

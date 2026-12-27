@@ -1,23 +1,23 @@
 import type { InterviewMode } from '@/interview/draft'
 
-export type CompletedInterview = {
+type InterviewDetails = {
   id: string
   title: string
+  jobTitle?: string
   type: string
   durationMinutes: number
+}
+
+export type CompletedInterview = InterviewDetails & {
   status: 'completed'
   completedOn: string
   mode: InterviewMode
   contentScore?: number
 }
 
-export type InterviewRecord = CompletedInterview | {
-  id: string
-  title: string
-  type: string
-  durationMinutes: number
+export type InterviewRecord = CompletedInterview | (InterviewDetails & {
   status: 'in-progress'
-}
+})
 
 export const demoInterviews: readonly InterviewRecord[] = [
   { id: 'ornek-104', title: 'Veri Analisti', type: 'Teknik mülakat', mode: 'camera-audio', status: 'completed', completedOn: '2026-12-17', durationMinutes: 32, contentScore: 68 },

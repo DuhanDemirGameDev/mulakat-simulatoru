@@ -8,6 +8,7 @@ import { RegistrationPage } from '@/auth/RegistrationPage'
 import { PagePlaceholder } from '@/components/PagePlaceholder'
 import { CVManagementPage } from '@/cv/CVManagementPage'
 import { DashboardPage } from '@/dashboard/DashboardPage'
+import { InterviewHistoryPage } from '@/history/InterviewHistoryPage'
 import { InterviewConfigurationPage } from '@/interview/InterviewConfigurationPage'
 import { InterviewDraftProvider } from '@/interview/InterviewDraftProvider'
 import { InterviewPreparationPage } from '@/interview/preparation/InterviewPreparationPage'
@@ -22,6 +23,7 @@ import { appPages, focusedPages, type Page } from './pages'
 
 const implementedPages: Readonly<Partial<Record<string, ReactElement>>> = {
   '/panel': <DashboardPage />,
+  '/gecmis': <InterviewHistoryPage />,
   '/ozgecmisler': <CVManagementPage />,
   '/mulakat/yeni': <InterviewConfigurationPage />,
   '/mulakat/hazirlik': <InterviewPreparationPage />,
