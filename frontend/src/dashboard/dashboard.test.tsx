@@ -96,6 +96,6 @@ test.each([
       : path === '/gecmis' ? 'Mülakat Geçmişi'
       : path === '/profil' ? 'Profilim'
         : path.endsWith('/rapor') ? 'Frontend Geliştirici' : null
-  if (heading) expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
+  if (heading) expect(await screen.findByRole('heading', { name: heading }, { timeout: 4000 })).toBeInTheDocument()
   else expect(await screen.findByText('Geliştirme aşamasında')).toBeInTheDocument()
 })

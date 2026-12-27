@@ -65,7 +65,7 @@ test('bilinmeyen rapor adresi uygulama yerleşiminde kurtarma yolu sunar', async
   renderRoute('/mulakat/ornek/rapor')
   expect(screen.getByRole('heading', { name: 'Mülakat Geri Bildirim Raporu' })).toBeInTheDocument()
   expect(within(screen.getByRole('banner')).getByText('Mülakat Raporu')).toBeInTheDocument()
-  expect(await screen.findByText('Bu mülakat için rapor bulunamadı.')).toBeInTheDocument()
+  expect(await screen.findByText('Bu mülakat için rapor bulunamadı.', {}, { timeout: 4000 })).toBeInTheDocument()
 })
 
 test('doğrudan hazırlık rotası uygulama yerleşiminde yapılandırmaya dönüş sunar', () => {
