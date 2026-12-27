@@ -1,3 +1,5 @@
+import type { InterviewMode } from '@/interview/draft'
+
 export type CompletedInterview = {
   id: string
   title: string
@@ -5,6 +7,7 @@ export type CompletedInterview = {
   durationMinutes: number
   status: 'completed'
   completedOn: string
+  mode: InterviewMode
   contentScore?: number
 }
 
@@ -17,13 +20,13 @@ export type InterviewRecord = CompletedInterview | {
 }
 
 export const demoInterviews: readonly InterviewRecord[] = [
-  { id: 'ornek-104', title: 'Veri Analisti', type: 'Teknik mülakat', status: 'completed', completedOn: '2026-12-17', durationMinutes: 32, contentScore: 68 },
-  { id: 'ornek-101', title: 'Yazılım Geliştirici', type: 'Teknik mülakat', status: 'completed', completedOn: '2026-12-04', durationMinutes: 24, contentScore: 62 },
-  { id: 'ornek-106', title: 'Frontend Geliştirici', type: 'Teknik mülakat', status: 'completed', completedOn: '2026-12-24', durationMinutes: 34, contentScore: 84 },
+  { id: 'ornek-104', title: 'Veri Analisti', type: 'Teknik mülakat', mode: 'camera-audio', status: 'completed', completedOn: '2026-12-17', durationMinutes: 32, contentScore: 68 },
+  { id: 'ornek-101', title: 'Yazılım Geliştirici', type: 'Teknik mülakat', mode: 'camera-audio', status: 'completed', completedOn: '2026-12-04', durationMinutes: 24, contentScore: 62 },
+  { id: 'ornek-106', title: 'Frontend Geliştirici', type: 'Teknik mülakat', mode: 'camera-audio', status: 'completed', completedOn: '2026-12-24', durationMinutes: 34, contentScore: 84 },
   { id: 'ornek-107', title: 'Mobil Uygulama Geliştirici', type: 'Teknik mülakat', status: 'in-progress', durationMinutes: 12 },
-  { id: 'ornek-103', title: 'İş Analisti', type: 'Davranışsal mülakat', status: 'completed', completedOn: '2026-12-13', durationMinutes: 27 },
-  { id: 'ornek-105', title: 'Ürün Uzmanı', type: 'Davranışsal mülakat', status: 'completed', completedOn: '2026-12-21', durationMinutes: 29, contentScore: 79 },
-  { id: 'ornek-102', title: 'Yazılım Geliştirici', type: 'Davranışsal mülakat', status: 'completed', completedOn: '2026-12-09', durationMinutes: 31, contentScore: 71 },
+  { id: 'ornek-103', title: 'İş Analisti', type: 'Davranışsal mülakat', mode: 'audio-only', status: 'completed', completedOn: '2026-12-13', durationMinutes: 27 },
+  { id: 'ornek-105', title: 'Ürün Uzmanı', type: 'Davranışsal mülakat', mode: 'audio-only', status: 'completed', completedOn: '2026-12-21', durationMinutes: 29, contentScore: 79 },
+  { id: 'ornek-102', title: 'Yazılım Geliştirici', type: 'Davranışsal mülakat', mode: 'audio-only', status: 'completed', completedOn: '2026-12-09', durationMinutes: 31, contentScore: 71 },
 ]
 
 export type ScorePoint = {

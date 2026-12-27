@@ -202,7 +202,9 @@ test('sorular sırayla ilerler, çift tıklama atlamaz ve tam özet rapor yoluna
   expect(router.state.location.pathname).toBe(`/mulakat/${id}/tamamlandi`)
 
   fireEvent.click(screen.getByRole('link', { name: 'Geri Bildirim Raporu' }))
-  expect(await screen.findByRole('heading', { name: 'Mülakat Raporu' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Mülakat Geri Bildirim Raporu' })).toBeInTheDocument()
+  expect(await screen.findByText(/yalnızca demo oturumunun bilgileri/)).toBeInTheDocument()
+  expect(screen.getByText('5 / 5')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(`/mulakat/${id}/rapor`)
   await act(() => router.navigate(`/mulakat/oturum/${id}`))
   expect(screen.getByText('Bu demo oturumu sona erdi.')).toBeInTheDocument()

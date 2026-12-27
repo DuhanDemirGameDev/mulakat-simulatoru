@@ -30,8 +30,8 @@ test('özet tamamlananları sayar, puansız ve yarım kayıtları uygun hesaplar
 
 test('puansız kayıt süreye eklenir ve tek gözlem korunur', () => {
   const records = [
-    { id: 'a', title: 'A', type: 'Teknik', status: 'completed', completedOn: '2026-12-01', durationMinutes: 10 },
-    { id: 'b', title: 'B', type: 'Teknik', status: 'completed', completedOn: '2026-12-02', durationMinutes: 20, contentScore: 0 },
+    { id: 'a', title: 'A', type: 'Teknik', mode: 'audio-only', status: 'completed', completedOn: '2026-12-01', durationMinutes: 10 },
+    { id: 'b', title: 'B', type: 'Teknik', mode: 'audio-only', status: 'completed', completedOn: '2026-12-02', durationMinutes: 20, contentScore: 0 },
   ] as const
 
   expect(summarizeInterviews(records.slice(0, 1))).toMatchObject({
@@ -92,7 +92,8 @@ test.each([
   fireEvent.click(screen.getByRole('link', { name }))
   expect(router.state.location.pathname).toBe(path)
   const heading = path === '/mulakat/yeni' ? 'Yeni Mülakat'
-    : path === '/ozgecmisler' ? 'Özgeçmişlerim' : null
+    : path === '/ozgecmisler' ? 'Özgeçmişlerim'
+      : path.endsWith('/rapor') ? 'Frontend Geliştirici' : null
   if (heading) expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
   else expect(await screen.findByText('Geliştirme aşamasında')).toBeInTheDocument()
 })

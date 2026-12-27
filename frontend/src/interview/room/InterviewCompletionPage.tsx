@@ -70,7 +70,7 @@ export function InterviewCompletionPage() {
             </dl>
           </div>
           <p id="demo-report-note" className="text-sm leading-relaxed text-muted-foreground">
-            Bu özet soru akışındaki ilerlemeyi gösterir. Yanıtlar değerlendirilmedi. Geri bildirim raporu henüz hazır değil.
+            Bu özet soru akışındaki ilerlemeyi gösterir. Rapor, oturum bilgilerini ve analiz durumunu gösterir.
           </p>
           <div className="flex flex-wrap gap-2">
             <Link to="/panel" className={primaryLink}><House aria-hidden="true" className="size-4" /> Ana Sayfaya Dön</Link>

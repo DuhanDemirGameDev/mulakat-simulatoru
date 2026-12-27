@@ -52,7 +52,6 @@ test.each([
 
 test.each([
   ['/mulakat/yeni', 'Yeni Mülakat'],
-  ['/mulakat/ornek/rapor', 'Mülakat Raporu'],
   ['/gecmis', 'Mülakat Geçmişi'],
   ['/profil', 'Profilim'],
   ['/ayarlar', 'Ayarlar'],
@@ -60,6 +59,13 @@ test.each([
   renderRoute(path)
   expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
   expect(within(screen.getByRole('banner')).getByText(heading)).toBeInTheDocument()
+})
+
+test('bilinmeyen rapor adresi uygulama yerleşiminde kurtarma yolu sunar', async () => {
+  renderRoute('/mulakat/ornek/rapor')
+  expect(screen.getByRole('heading', { name: 'Mülakat Geri Bildirim Raporu' })).toBeInTheDocument()
+  expect(within(screen.getByRole('banner')).getByText('Mülakat Raporu')).toBeInTheDocument()
+  expect(await screen.findByText('Bu mülakat için rapor bulunamadı.')).toBeInTheDocument()
 })
 
 test('doğrudan hazırlık rotası uygulama yerleşiminde yapılandırmaya dönüş sunar', () => {

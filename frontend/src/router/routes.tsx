@@ -16,6 +16,7 @@ import { InterviewRoomPage } from '@/interview/room/InterviewRoomPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { FocusedLayout } from '@/layouts/FocusedLayout'
+import { InterviewFeedbackPage } from '@/report/InterviewFeedbackPage'
 
 import { appPages, focusedPages, type Page } from './pages'
 
@@ -26,6 +27,7 @@ const implementedPages: Readonly<Partial<Record<string, ReactElement>>> = {
   '/mulakat/hazirlik': <InterviewPreparationPage />,
   '/mulakat/oturum/:id': <InterviewRoomPage />,
   '/mulakat/:id/tamamlandi': <InterviewCompletionPage />,
+  '/mulakat/:id/rapor': <InterviewFeedbackPage />,
 }
 
 function pageRoute(page: Page): RouteObject {
