@@ -118,7 +118,7 @@ test('kamera modu ayarları özetler ve her iki açık cihazla demo rotasına ge
   expect(startButton()).toBeEnabled()
 
   fireEvent.click(startButton())
-  expect(await screen.findByRole('heading', { name: 'Mülakat Oturumu' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Mülakat Odası' })).toBeInTheDocument()
   expect(router.state.location.pathname).toMatch(/^\/mulakat\/oturum\/hazirlik-demo-/)
   expect(mic.stop).toHaveBeenCalledOnce()
   expect(camera.stop).toHaveBeenCalledOnce()

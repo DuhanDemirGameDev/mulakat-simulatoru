@@ -40,8 +40,8 @@ test('kenar menüsü daraltılır ve bağlantıların erişilebilir adları koru
 })
 
 test.each([
-  ['/mulakat/oturum/ornek', 'Mülakat Oturumu', 'max-w-3xl'],
-  ['/mulakat/ornek/tamamlandi', 'Mülakat Tamamlandı', 'max-w-3xl'],
+  ['/mulakat/oturum/ornek', 'Mülakat Oturumu', 'max-w-7xl'],
+  ['/mulakat/ornek/tamamlandi', 'Mülakat Özeti', 'max-w-3xl'],
 ])('%s için uygun sade yerleşim açılır', (path, heading, layoutWidth) => {
   renderRoute(path)
   expect(screen.getByRole('main')).toHaveClass(layoutWidth)

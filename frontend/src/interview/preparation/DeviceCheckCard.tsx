@@ -42,10 +42,11 @@ function LiveCamera({ stream }: { stream: MediaStream }) {
   )
 }
 
-export function DeviceCheckCard({ kind, check, onAudioOnly }: {
+export function DeviceCheckCard({ kind, check, onAudioOnly, title }: {
   kind: DeviceKind
   check: MediaDeviceCheck
   onAudioOnly?: () => void
+  title?: string
 }) {
   const { state, devices, start, stop } = check
   const wording = copy[kind]
@@ -64,7 +65,7 @@ export function DeviceCheckCard({ kind, check, onAudioOnly }: {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-            <h2 className="text-lg font-semibold">{wording.title}</h2>
+            <h2 className="text-lg font-semibold">{title ?? wording.title}</h2>
           </div>
           <span role="status" aria-label={`${wording.label} durumu`}>
             <Badge variant={active ? 'success' : state.status === 'error' ? 'error' : 'default'}>{status}</Badge>

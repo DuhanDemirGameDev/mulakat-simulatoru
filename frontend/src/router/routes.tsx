@@ -11,6 +11,8 @@ import { DashboardPage } from '@/dashboard/DashboardPage'
 import { InterviewConfigurationPage } from '@/interview/InterviewConfigurationPage'
 import { InterviewDraftProvider } from '@/interview/InterviewDraftProvider'
 import { InterviewPreparationPage } from '@/interview/preparation/InterviewPreparationPage'
+import { InterviewCompletionPage } from '@/interview/room/InterviewCompletionPage'
+import { InterviewRoomPage } from '@/interview/room/InterviewRoomPage'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { FocusedLayout } from '@/layouts/FocusedLayout'
@@ -22,6 +24,8 @@ const implementedPages: Readonly<Partial<Record<string, ReactElement>>> = {
   '/ozgecmisler': <CVManagementPage />,
   '/mulakat/yeni': <InterviewConfigurationPage />,
   '/mulakat/hazirlik': <InterviewPreparationPage />,
+  '/mulakat/oturum/:id': <InterviewRoomPage />,
+  '/mulakat/:id/tamamlandi': <InterviewCompletionPage />,
 }
 
 function pageRoute(page: Page): RouteObject {

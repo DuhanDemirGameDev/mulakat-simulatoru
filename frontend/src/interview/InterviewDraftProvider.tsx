@@ -4,12 +4,17 @@ import {
   demoCvs, initialDraft, interviewModes, roles,
   type DemoCv, type DemoInterviewHandoff, type DeviceReadiness, type InterviewDraft, type PreparationConfiguration,
 } from './draft'
+import {
+  canProgress, demoQuestions, devicesReady, interviewNow, makeCompletion,
+  type CompletionReason, type DemoCompletion, type DemoRoomSession,
+} from './session'
 
 type State = {
   cvs: readonly DemoCv[]
   draft: InterviewDraft
   preparation: PreparationConfiguration | null
-  handoff: DemoInterviewHandoff | null
+  handoff: DemoRoomSession | null
+  completion: DemoCompletion | null
 }
 
 type EditableDraft = Partial<Pick<InterviewDraft, 'roleId' | 'jobTitle' | 'mode'>>
@@ -21,6 +26,10 @@ type DraftContext = State & {
   savePreparation: () => boolean
   switchPreparationToAudio: () => void
   startDemo: (readiness: DeviceReadiness) => DemoInterviewHandoff | null
+  beginRoom: (id: string, readiness: DeviceReadiness) => void
+  advanceRoom: (id: string, index: number, readiness: DeviceReadiness) => void
+  switchRoomToAudio: (id: string) => void
+  finishRoom: (id: string, index: number, reason: CompletionReason, readiness: DeviceReadiness) => boolean
   resetDraft: () => void
 }
 
@@ -28,7 +37,7 @@ const Context = createContext<DraftContext | null>(null)
 
 export function InterviewDraftProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(() => ({
-    cvs: import.meta.env.DEV ? demoCvs : [], draft: initialDraft, preparation: null, handoff: null,
+    cvs: import.meta.env.DEV ? demoCvs : [], draft: initialDraft, preparation: null, handoff: null, completion: null,
   }))
 
   function updateDraft(changes: EditableDraft) {
@@ -46,6 +55,7 @@ export function InterviewDraftProvider({ children }: { children: ReactNode }) {
   function removeCv(id: string) {
     if (!import.meta.env.DEV) return
     setState((previous) => ({
+      ...previous,
       cvs: previous.cvs.filter((cv) => cv.id !== id),
       draft: previous.draft.cvId === id ? { ...previous.draft, cvId: null } : previous.draft,
       preparation: previous.preparation?.cvId === id ? null : previous.preparation,
@@ -86,8 +96,57 @@ export function InterviewDraftProvider({ children }: { children: ReactNode }) {
       configuration,
       readiness: { microphone: true, camera: configuration.mode === 'camera-audio' },
     }
-    setState((previous) => ({ ...previous, handoff }))
+    setState((previous) => ({
+      ...previous, handoff: { ...handoff, startedAt: null, questionIndex: 0, lastAdvancedAt: null },
+    }))
     return handoff
+  }
+
+  function beginRoom(id: string, readiness: DeviceReadiness) {
+    if (!import.meta.env.DEV) return
+    const now = interviewNow()
+    setState((previous) => {
+      const room = previous.handoff
+      if (!room || room.sessionId !== id || room.startedAt !== null || !devicesReady(room.configuration.mode, readiness)) return previous
+      return { ...previous, handoff: { ...room, startedAt: now, lastAdvancedAt: now } }
+    })
+  }
+
+  function advanceRoom(id: string, index: number, readiness: DeviceReadiness) {
+    if (!import.meta.env.DEV) return
+    const now = interviewNow()
+    setState((previous) => {
+      const room = previous.handoff
+      if (!room || room.sessionId !== id || index >= demoQuestions.length - 1
+        || !devicesReady(room.configuration.mode, readiness) || !canProgress(room, index, now)) return previous
+      return { ...previous, handoff: { ...room, questionIndex: index + 1, lastAdvancedAt: now } }
+    })
+  }
+
+  function switchRoomToAudio(id: string) {
+    if (!import.meta.env.DEV) return
+    setState((previous) => {
+      const room = previous.handoff
+      if (!room || room.sessionId !== id || room.configuration.mode === 'audio-only') return previous
+      const configuration: PreparationConfiguration = { ...room.configuration, mode: 'audio-only' }
+      return {
+        ...previous,
+        draft: { ...previous.draft, mode: 'audio-only' },
+        preparation: configuration,
+        handoff: { ...room, configuration, readiness: { ...room.readiness, camera: false } },
+      }
+    })
+  }
+
+  function finishRoom(id: string, index: number, reason: CompletionReason, readiness: DeviceReadiness) {
+    const room = state.handoff
+    if (!import.meta.env.DEV || !room || room.sessionId !== id) return false
+    const now = interviewNow()
+    if (reason === 'completed' && (!devicesReady(room.configuration.mode, readiness) || !canProgress(room, index, now))) return false
+    const completion = makeCompletion(room, reason, now)
+    if (!completion) return false
+    setState((previous) => previous.handoff === room ? { ...previous, handoff: null, completion } : previous)
+    return true
   }
 
   function resetDraft() {
@@ -95,7 +154,10 @@ export function InterviewDraftProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <Context value={{ ...state, updateDraft, selectCv, removeCv, savePreparation, switchPreparationToAudio, startDemo, resetDraft }}>
+    <Context value={{
+      ...state, updateDraft, selectCv, removeCv, savePreparation, switchPreparationToAudio,
+      startDemo, beginRoom, advanceRoom, switchRoomToAudio, finishRoom, resetDraft,
+    }}>
       {children}
     </Context>
   )
