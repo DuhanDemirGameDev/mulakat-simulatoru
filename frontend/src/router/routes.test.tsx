@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { expect, test } from 'vitest'
 
@@ -62,10 +62,11 @@ test.each([
 })
 
 test('bilinmeyen rapor adresi uygulama yerleşiminde kurtarma yolu sunar', async () => {
-  renderRoute('/mulakat/ornek/rapor')
+  await import('@/report/DevelopmentReport')
+  await act(async () => { renderRoute('/mulakat/ornek/rapor') })
   expect(screen.getByRole('heading', { name: 'Mülakat Geri Bildirim Raporu' })).toBeInTheDocument()
   expect(within(screen.getByRole('banner')).getByText('Mülakat Raporu')).toBeInTheDocument()
-  expect(await screen.findByText('Bu mülakat için rapor bulunamadı.', {}, { timeout: 4000 })).toBeInTheDocument()
+  expect(screen.getByText('Bu mülakat için rapor bulunamadı.')).toBeInTheDocument()
 })
 
 test('doğrudan hazırlık rotası uygulama yerleşiminde yapılandırmaya dönüş sunar', () => {

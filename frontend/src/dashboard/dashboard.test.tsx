@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 
@@ -88,14 +88,15 @@ test.each([
   ['Tümünü Gör', '/gecmis'],
   [/Raporu Gör · Frontend Geliştirici/, '/mulakat/ornek-106/rapor'],
 ])('panel bağlantısı %s doğru rotayı açar', async (name, path) => {
+  if (path.endsWith('/rapor')) await import('@/report/DevelopmentReport')
   const router = open()
-  fireEvent.click(screen.getByRole('link', { name }))
+  await act(async () => { fireEvent.click(screen.getByRole('link', { name })) })
   expect(router.state.location.pathname).toBe(path)
   const heading = path === '/mulakat/yeni' ? 'Yeni Mülakat'
     : path === '/ozgecmisler' ? 'Özgeçmişlerim'
       : path === '/gecmis' ? 'Mülakat Geçmişi'
       : path === '/profil' ? 'Profilim'
         : path.endsWith('/rapor') ? 'Frontend Geliştirici' : null
-  if (heading) expect(await screen.findByRole('heading', { name: heading }, { timeout: 4000 })).toBeInTheDocument()
+  if (heading) expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument()
   else expect(await screen.findByText('Geliştirme aşamasında')).toBeInTheDocument()
 })

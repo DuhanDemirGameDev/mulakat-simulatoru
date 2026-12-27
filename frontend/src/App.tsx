@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { fetchHealth, type Health } from './api/client'
+import { Button } from './components/ui/button'
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; health: Health }
 
@@ -29,13 +30,11 @@ export function App() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-semibold text-slate-900">3D Mülakat Simülatörü</h1>
-      <p className="text-slate-700">
-        Geliştirme ortamı durumu. Mülakat ekranları sonraki aşamalarda eklenecek.
-      </p>
+      <h1 className="text-3xl font-semibold text-foreground">3D Mülakat Simülatörü</h1>
+      <p className="text-muted-foreground">API ve veritabanı bağlantı durumu.</p>
       <dl
         aria-live="polite"
-        className="grid grid-cols-2 gap-y-2 rounded-lg border border-slate-300 p-4 text-slate-900"
+        className="grid grid-cols-2 gap-y-2 rounded-card border border-border bg-card p-4 text-foreground"
       >
         <dt>API</dt>
         <dd data-testid="api-status">{api}</dd>
@@ -49,18 +48,17 @@ export function App() {
         )}
       </dl>
       {state.kind !== 'loading' && !healthy && (
-        <div role="alert" className="text-red-800">
+        <div role="alert" className="text-error-foreground">
           <p>Servislerden biri çalışmıyor. README’deki başlatma adımlarını denetleyin.</p>
-          <button
-            type="button"
-            className="mt-3 rounded bg-slate-900 px-4 py-2 text-white hover:bg-slate-700"
+          <Button
+            className="mt-3 min-h-11"
             onClick={() => {
               setState({ kind: 'loading' })
               setAttempt((value) => value + 1)
             }}
           >
             Yeniden dene
-          </button>
+          </Button>
         </div>
       )}
     </main>
