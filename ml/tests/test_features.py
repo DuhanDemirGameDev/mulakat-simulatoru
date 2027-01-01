@@ -84,7 +84,7 @@ def test_experiment_learns_signal_but_not_shuffled_labels() -> None:
         "calibration_videos": 12,
         "models": {
             "lda": {"shrinkage": 0.3},
-            "logistic": {"C": 1},
+            "logistic": {"alpha": 1},
             "svm": {"C": 1},
             "random_forest": {"n_estimators": 20},
             "xgboost": {"n_estimators": 10, "max_depth": 2},
