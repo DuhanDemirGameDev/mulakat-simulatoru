@@ -1,0 +1,17 @@
+# RAVDESS v1 ön model deneyi. Ayarlar sonuçlar görülmeden sabitlenmiştir.
+# Her modelde en yüksek ortalama doğrulama macro-F1 değerini veren ayar seçilir.
+name: ravdess_v1_on_model
+seed: 42
+models:
+  majority:
+    - {}
+  lda:
+    - {}
+  random_forest:
+    - {n_estimators: 400, min_samples_leaf: 1, max_features: sqrt}
+    - {n_estimators: 400, min_samples_leaf: 5, max_features: sqrt}
+    - {n_estimators: 400, min_samples_leaf: 5, max_features: 0.3}
+  xgboost:
+    - {n_estimators: 300, max_depth: 3, learning_rate: 0.1, subsample: 0.8, colsample_bytree: 0.5}
+    - {n_estimators: 300, max_depth: 6, learning_rate: 0.1, subsample: 0.8, colsample_bytree: 0.5}
+    - {n_estimators: 600, max_depth: 3, learning_rate: 0.05, subsample: 0.8, colsample_bytree: 0.5, reg_lambda: 5}
