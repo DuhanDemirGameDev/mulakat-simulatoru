@@ -13,7 +13,18 @@ Amaç, MediaPipe'ın ürettiği sayısal yüz özelliklerinden **gözlemlenebili
 
 `splits/ravdess_actors.json`: 4 test oyuncusu ve 4'er kişilik 5 kat, her birinde eşit sayıda kadın ve erkek. Aynı kişi iki tarafta olamaz. Test oyuncuları yalnız son değerlendirmede kullanılır.
 
-Bu dosyadan önce yapılan ilk keşif ölçümü 24 oyuncunun tamamını kullanmıştı (kişi bazlı 6 kat, 8 sınıf, doğrusal sınıflandırıcı: doğruluk 0,544, macro-F1 0,539). Bu değer yalnız başlangıç noktasıdır; Aşama 1'de bu paketle yeniden üretilecektir.
+## Deneyi çalıştırma
+
+```powershell
+$env:RAVDESS_DIR = "C:\tam\yol\RAVDESS"
+```
+```powershell
+uv run python -m mulakat_ml.experiment ml/configs/ravdess_v1_on_model.yaml
+```
+
+Birkaç dakika sürer ve `ml/reports/` altına JSON ile okunabilir bir özet yazar. Aynı kod, ayar ve paketlerle aynı bilgisayarda aynı sonucu verir; yalnız süre ölçümleri değişir. Son sonuç: [reports/ravdess_v1_on_model.md](reports/ravdess_v1_on_model.md)
+
+Bu dosyalardan önceki keşif ölçümü (doğrusal model, doğruluk 0,544, macro-F1 0,539) test oyuncuları dahil 24 kişiyle yapılmıştı; karşılaştırmada kullanılmaz.
 
 ## Sınırlar
 
