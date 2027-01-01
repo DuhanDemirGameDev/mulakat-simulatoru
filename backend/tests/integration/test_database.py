@@ -1,48 +1,31 @@
-"""Gerçek PostgreSQL ile çalışır; geliştirme verisine dokunmamak için geçici veritabanı açar."""
-
-from collections.abc import Iterator
-from pathlib import Path
-from uuid import uuid4
-
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, make_url, text
+from sqlalchemy import create_engine, inspect
 
-from app.core.config import get_settings
+from app.db.models import Base
 from app.main import app
 
 pytestmark = pytest.mark.integration
-ALEMBIC_INI = Path(__file__).parents[2] / "alembic.ini"
 
 
-@pytest.fixture
-def empty_database() -> Iterator[str]:
-    base = make_url(get_settings().database_url.get_secret_value())
-    name = f"test_{uuid4().hex}"
-    admin = create_engine(base, isolation_level="AUTOCOMMIT")
-    with admin.connect() as connection:
-        connection.execute(text(f'CREATE DATABASE "{name}"'))
-    yield base.set(database=name).render_as_string(hide_password=False)
-    with admin.connect() as connection:
-        connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
-    admin.dispose()
-
-
-def test_migrations_apply_to_empty_database(empty_database: str) -> None:
-    config = Config(ALEMBIC_INI)
-    config.attributes["database_url"] = empty_database
-
-    command.upgrade(config, "head")
-    command.check(config)  # modeller ile geçişler arasında fark olmamalı
-
-    engine = create_engine(empty_database)
-    with engine.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0001"
+def table_names(config: Config) -> set[str]:
+    engine = create_engine(config.attributes["database_url"])
+    names = set(inspect(engine).get_table_names()) - {"alembic_version"}
     engine.dispose()
+    return names
 
-    command.downgrade(config, "base")
+
+def test_migrations_apply_revert_and_reapply(empty_database: Config) -> None:
+    command.upgrade(empty_database, "head")
+    command.check(empty_database)  # modeller ile geçişler arasında fark olmamalı
+    assert table_names(empty_database) == set(Base.metadata.tables)
+
+    command.downgrade(empty_database, "base")
+    assert table_names(empty_database) == set()
+
+    command.upgrade(empty_database, "head")
 
 
 def test_health_is_ok_with_database() -> None:

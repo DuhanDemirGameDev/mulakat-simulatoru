@@ -35,6 +35,10 @@ Tarih: 26.12.2026
 | K-09 | 26.12.2026 | İfade modelinde yalnız kişi bazlı bölünme. Uygulamaya giriş: macro-F1 0,54 tabanını geçmek ve web kamerası denemesinde anlamlı kalmak | Aynı veride rastgele bölme doğruluğu 0,544'ten 0,647'ye şişirdi | Yok |
 | K-10 | 26.12.2026 | LLM sağlayıcısı Aşama 2'de ölçümle seçilir | Şema uyumu, Türkçe kalitesi, gecikme, maliyet ve veri koşulları birlikte değerlendirilecek | Yok |
 | K-11 | 26.12.2026 | Birleştirmede merge commit | İki geliştiricinin commit'leri ayrı kalır | – |
+| K-12 | 01.01.2027 | SDD Tablo 7'ye ekranların kullandığı alanlar eklendi: CV dosya adı, biçimi, boyutu; ilan başlığı; soru türü ve yetkinliği; rapor güçlü yönleri; ölçüt önerisi, puanı ve sorusu | Arayüzdeki rapor, geçmiş ve CV ekranları bu alanları gösteriyor | SDD 5.13 |
+| K-13 | 01.01.2027 | Profilde `display_name` yerine ad ve soyad ayrı | Profil ekranı ayrı alıyor; adı CV metninden ayıklamak da kolaylaşır | SDD 5.13 |
+| K-14 | 01.01.2027 | Puan yalnız içerik ölçütlerinde, isteğe bağlı (0-100). Genel içerik puanı saklanmaz, ölçütlerden hesaplanır | Ses ve görüntü göstergeleri puan değildir; iki yerde tutulan puan tutarsız olabilir | SDD 5.13 |
+| K-15 | 01.01.2027 | Erken bitirilen görüşme `IPTAL` durumunda, nedeni `phase` alanında | SDD erken biteni tamamlanmış değerlendirme olarak göstermiyor | Yok |
 
 ## 3. Başlangıç performans hedefleri
 
