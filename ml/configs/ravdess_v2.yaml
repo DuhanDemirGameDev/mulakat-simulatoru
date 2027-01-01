@@ -1,0 +1,11 @@
+# RAVDESS v2 deneyi, 8 sınıf. Özellik ve ayarlar aynı geliştirme katlarında yapılan keşifle seçildi;
+# yansız sonuç yalnız ayrılmış test oyuncularıyla alınabilir.
+name: ravdess_v2
+seed: 42
+calibration_videos: 15
+models:
+  random_forest: {n_estimators: 400}
+  xgboost: {n_estimators: 300, max_depth: 3, learning_rate: 0.1, subsample: 0.8, colsample_bytree: 0.3}
+  lda: {shrinkage: 0.6}
+  logistic: {alpha: 333, max_iter: 300}
+  svm: {C: 10, gamma: 0.0003}

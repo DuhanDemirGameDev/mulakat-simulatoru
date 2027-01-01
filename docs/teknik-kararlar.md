@@ -59,4 +59,28 @@ Tarih: 26.12.2026
 
 ## 5. Deneme sonuçları
 
-Aşama 1'de doldurulacak: D1 Türkçe STT, D2 akustik ölçüm, D3 tarayıcıda görüntü, D4 RAVDESS temeli, D5 Unity ve MediaPipe birlikte yük.
+Bekleyenler: D1 Türkçe STT, D2 akustik ölçüm, D3 tarayıcıda görüntü, D5 Unity ve MediaPipe birlikte yük.
+
+### D4 – RAVDESS temeli (01.01.2027)
+
+Tam sonuç: [ml/reports/ravdess_v1_on_model.md](../ml/reports/ravdess_v1_on_model.md). 20 oyuncu, kişi bazlı 5 kat, 8 sınıf, video düzeyi; test oyuncuları kullanılmadı.
+
+- Video özeti özellikleriyle macro-F1: doğrusal model 0,529, XGBoost 0,519, Random Forest 0,518. Aradaki farklar katlar arası oynamadan küçük; **bu veriyle bir model diğerine üstün denemez.**
+- Videonun karelerini özetlemek, tek karelerin ortalamasını almaktan her üç modelde de daha iyi.
+- Rastgele bölme, XGBoost'u 0,519'dan 0,747'ye şişiriyor; kişi bazlı bölme zorunlu.
+- En iyi sınıflar mutlu ve tiksinmiş; korkmuş, şaşkın ve üzgün sık karışıyor.
+- **K-09 tabanı 0,54 yerine 0,53 oldu.** Eski değer aynı video özeti yöntemiyle, ama test için ayrılan oyuncular da dahil 24 kişiyle ölçülmüştü.
+
+**v2 (01.01.2027).** Tam sonuç: [ml/reports/ravdess_v2.md](../ml/reports/ravdess_v2.md). Aynı oyuncular ve katlar, 8 sınıf.
+
+| | v1 macro-F1 | v2 macro-F1 | v2, kişi 15 kayıttan tanınınca |
+|---|---|---|---|
+| Random Forest | 0,518 | 0,788 | 0,735 |
+| XGBoost | 0,519 | 0,814 | 0,747 |
+| Beş modelin ortalaması | – | 0,828 | 0,797 |
+
+- Değişenler: video başına 5 yerine yaklaşık 10 fps; ifade katsayılarına ek olarak yüz geometrisi, baş duruşu, hareket ve zaman seyri; kişinin kendi kayıtlarına göre düzeltme.
+- Düzeltme etiket kullanmaz, ama değerlendirilen kişinin diğer kayıtlarını görür. Bu yüzden sonuçlar **"kişi bazlı ayrım, kişiye göre etiketsiz düzeltme"** diye raporlanır; düzeltmesiz değer (en iyi 0,656) birlikte verilir.
+- **Açık risk:** RAVDESS'te bir kişi sekiz ifadeyi de dengeli biçimde oynuyor. Gerçek mülakatta yüz çoğunlukla nötrdür; düzeltmenin orada ne kadar işe yaradığı web kamerası kayıtlarıyla (D3) ölçülmelidir. K-09'daki bu koşul henüz sağlanmadı.
+- En çok korkmuş ile şaşkın karışıyor.
+- Sonraki adımlar: test oyuncularıyla tek seferlik son ölçüm, web kamerası denemesi, bahar döneminde daha gelişmiş zaman modelleri.
