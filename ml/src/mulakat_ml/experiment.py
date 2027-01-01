@@ -28,6 +28,8 @@ from sklearn.metrics import (
     f1_score,
     precision_recall_fscore_support,
 )
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
@@ -48,7 +50,10 @@ def build_model(name: str, params: dict[str, Any], seed: int) -> ClassifierMixin
         case "majority":
             return DummyClassifier(strategy="most_frequent")
         case "lda":
-            return LinearDiscriminantAnalysis(**params)
+            # Eşit sınıf olasılığı, nötr sınıfının azlığını dengeler.
+            priors = np.full(len(CLASSES), 1 / len(CLASSES))
+            lda = LinearDiscriminantAnalysis(solver="lsqr", priors=priors, **params)
+            return make_pipeline(StandardScaler(), lda)
         case "random_forest":
             return RandomForestClassifier(**params, random_state=seed, n_jobs=-1)
         case "xgboost":
@@ -127,9 +132,17 @@ def actor_difference(first: dict[str, Any], second: dict[str, Any], seed: int) -
     return {"mean": float(differences.mean()), "low": float(low), "high": float(high)}
 
 
-def run(table: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:
+def video_stats(rows: pd.DataFrame) -> pd.DataFrame:
+    """Her videoyu, karelerinin ortalama, standart sapma ve en yüksek değerleriyle özetler."""
+    meta = [*ravdess.META_COLUMNS, "fold"]
+    grouped = rows.groupby("file", sort=False)
+    stats = grouped[rows.columns.drop(meta).tolist()].agg(["mean", "std", "max"])
+    stats.columns = [f"{feature}_{statistic}" for feature, statistic in stats.columns]
+    return grouped[meta].first().join(stats.fillna(0)).reset_index(drop=True)
+
+
+def compare_models(rows: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:
     seed = config["seed"]
-    rows = development_rows(table)
     folds = rows["fold"].to_numpy()
     # Aynı oyuncunun iki tarafa düştüğü yanlış bölme; yalnız şişmeyi göstermek için.
     leaky_folds = np.random.default_rng(seed).permutation(folds)
@@ -139,9 +152,10 @@ def run(table: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:
         trials = []
         for params in candidates:
             probabilities, milliseconds = out_of_fold(rows, folds, name, params, seed)
-            trials.append((evaluate(rows, probabilities), probabilities, params, milliseconds))
-            print(f"{name} {params}: {trials[-1][0]['fold_macro_f1_mean']:.3f}", flush=True)
-        frame, probabilities, params, milliseconds = max(
+            video = evaluate(*per_video(rows, probabilities))
+            trials.append((video, evaluate(rows, probabilities), params, milliseconds))
+            print(f"{name} {params}: {video['fold_macro_f1_mean']:.3f}", flush=True)
+        video, sample, params, milliseconds = max(
             trials, key=lambda trial: trial[0]["fold_macro_f1_mean"]
         )
         leaky, _ = out_of_fold(rows, leaky_folds, name, params, seed)
@@ -151,14 +165,21 @@ def run(table: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:
                 {"params": trial[2], "fold_macro_f1_mean": trial[0]["fold_macro_f1_mean"]}
                 for trial in trials
             ],
-            "frame": frame,
-            "video": evaluate(*per_video(rows, probabilities)),
+            "video": video,
+            "sample_accuracy": sample["accuracy"],
+            "sample_macro_f1": sample["macro_f1"],
             "random_split_macro_f1": evaluate(rows, leaky)["macro_f1"],
-            "predict_ms_per_frame": milliseconds,
+            "predict_ms_per_sample": milliseconds,
         }
+    return models
+
+
+def run(table: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:
+    rows = development_rows(table)
+    tables = {"frame": lambda: rows, "video_stats": lambda: video_stats(rows)}
     return {
         "name": config["name"],
-        "seed": seed,
+        "seed": config["seed"],
         "data": {
             "frames": len(rows),
             "videos": int(rows["file"].nunique()),
@@ -166,7 +187,9 @@ def run(table: pd.DataFrame, config: dict[str, Any]) -> dict[str, Any]:
             "held_out_test_actors": ravdess.SPLITS["test"],
         },
         "classes": CLASSES,
-        "models": models,
+        "feature_sets": {
+            name: compare_models(tables[name](), config) for name in config["feature_sets"]
+        },
     }
 
 
@@ -199,11 +222,12 @@ def main() -> None:
     folder = ravdess.source_dir()
     ravdess.verify_sources(folder)
     result = run(ravdess.load_features(folder / "ravdess_features.csv"), config)
-    result["comparison_xgboost_minus_random_forest"] = actor_difference(
-        result["models"]["xgboost"]["frame"],
-        result["models"]["random_forest"]["frame"],
-        result["seed"],
-    )
+    result["xgboost_minus_random_forest"] = {
+        name: actor_difference(
+            models["xgboost"]["video"], models["random_forest"]["video"], result["seed"]
+        )
+        for name, models in result["feature_sets"].items()
+    }
     result["environment"] = environment()
     result["csv_sha256"] = ravdess.SOURCES["sha256"]["ravdess_features.csv"]
 
