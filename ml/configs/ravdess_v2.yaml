@@ -1,0 +1,18 @@
+# RAVDESS v2 deneyi. Özellik ve yöntem seçimi aynı geliştirme katlarında yapılan keşifle belirlendi;
+# yansız sonuç yalnız ayrılmış test oyuncularıyla alınabilir.
+name: ravdess_v2
+seed: 42
+calibration_videos: 15
+models:
+  lda: {shrinkage: 0.3}
+  svm: {C: 3}
+  random_forest: {n_estimators: 400}
+  xgboost: {n_estimators: 300, max_depth: 3, learning_rate: 0.1, subsample: 0.8, colsample_bytree: 0.3}
+class_sets:
+  "8 sınıf": {}
+  "7 sınıf (nötr+sakin)": {calm: neutral}
+  "6 sınıf (ayrıca korkmuş+şaşkın)": {calm: neutral, surprised: fearful}
+  # Şaşkınlık olumlu veya olumsuz olabildiği için bu kümede yer almaz.
+  "3 sınıf (nötr, olumlu, olumsuz)":
+    {calm: neutral, happy: positive, sad: negative, angry: negative, fearful: negative,
+     disgust: negative, surprised: null}

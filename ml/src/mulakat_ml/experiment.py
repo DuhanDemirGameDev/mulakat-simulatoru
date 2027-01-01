@@ -209,7 +209,8 @@ def environment() -> dict[str, Any]:
         "python": platform.python_version(),
         "system": platform.system(),
         "packages": {
-            name: version(name) for name in ("numpy", "pandas", "scikit-learn", "xgboost")
+            name: version(name)
+            for name in ("mediapipe", "numpy", "pandas", "scikit-learn", "xgboost")
         },
     }
 
