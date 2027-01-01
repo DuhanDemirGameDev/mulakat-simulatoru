@@ -178,8 +178,8 @@ def to_markdown_v2(result: dict[str, Any]) -> str:
             ],
         ),
         "Düzeltme, kişinin kayıtlarının ortalama ve yayılımını kullanır, etiketini kullanmaz. "
-        "İkinci sütun kişinin bütün kayıtlarını, üçüncüsü rastgele seçilen ve puanlanmayan az sayıda "
-        "kaydını görür; gerçek kullanıma daha yakın olan üçüncüsüdür.",
+        "İkinci sütun kişinin bütün kayıtlarını, üçüncüsü rastgele seçilen ve puanlanmayan az "
+        "sayıda kaydını görür; gerçek kullanıma daha yakın olan üçüncüsüdür.",
         "",
         f"Denetim: etiketler karıştırılınca doğrusal modelin macro-F1 değeri "
         f"{_number(result['shuffled_label_macro_f1'])} (şans düzeyi yaklaşık 0,125).",
