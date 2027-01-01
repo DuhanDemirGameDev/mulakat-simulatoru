@@ -70,7 +70,8 @@ def to_markdown(result: dict[str, Any]) -> str:
             ],
         ),
         "Video sonucu, videonun karelerindeki olasılıkların ortalamasıdır. Rastgele bölme aynı "
-        "oyuncunun karelerini iki tarafa düşürür ve geçerli bir sonuç değildir; yalnız şişmeyi gösterir. "
+        "oyuncunun karelerini iki tarafa düşürür ve geçerli "
+        "bir sonuç değildir; yalnız şişmeyi gösterir. "
         "Çıkarım süresi toplu tahminden hesaplanır.",
         "",
     ]
