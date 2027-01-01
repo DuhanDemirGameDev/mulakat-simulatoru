@@ -24,6 +24,21 @@ uv run python -m mulakat_ml.experiment ml/configs/ravdess_v1_on_model.yaml
 
 Birkaç dakika sürer ve `ml/reports/` altına JSON ile okunabilir bir özet yazar. Aynı kod, ayar ve paketlerle aynı bilgisayarda aynı sonucu verir; yalnız süre ölçümleri değişir. Son sonuç: [reports/ravdess_v1_on_model.md](reports/ravdess_v1_on_model.md)
 
+### v2
+
+Önce videolardan özellik çıkarılır (8 süreçle birkaç dakika, yaklaşık 300 MB, `ml/data/` altına), sonra deney çalışır:
+
+```powershell
+uv run python -m mulakat_ml.extract
+```
+```powershell
+uv run python -m mulakat_ml.experiment_v2 ml/configs/ravdess_v2.yaml
+```
+
+Video klasörü gerekir; yalnız CSV ile v2 çalışmaz. Son sonuç: [reports/ravdess_v2.md](reports/ravdess_v2.md)
+
+### Eski ölçüm
+
 Bu dosyalardan önceki keşif ölçümü (doğrusal model, doğruluk 0,544, macro-F1 0,539) test oyuncuları dahil 24 kişiyle yapılmıştı; karşılaştırmada kullanılmaz.
 
 ## Sınırlar
