@@ -65,7 +65,7 @@ def test_only_development_actor_files_are_opened(tmp_path) -> None:
     meta, values = features.load_development(tmp_path)
     assert not set(meta["actor"]) & set(ravdess.SPLITS["test"])
     assert set(meta["emotion"]) == {"happy"}
-    assert values.shape == (20, 5 * (52 + 2 * len(features.POINTS) + 6))
+    assert values.shape == (20, 9 * (52 + 2 * len(features.POINTS) + 6))
     assert np.isfinite(values).all()
 
 
@@ -84,16 +84,18 @@ def test_experiment_learns_signal_but_not_shuffled_labels() -> None:
         "calibration_videos": 12,
         "models": {
             "lda": {"shrinkage": 0.3},
+            "logistic": {"C": 1},
             "svm": {"C": 1},
             "random_forest": {"n_estimators": 20},
             "xgboost": {"n_estimators": 10, "max_depth": 2},
         },
-        "class_sets": {"8 sınıf": {}, "7": {"calm": "neutral"}, "az": {"surprised": None}},
     }
     result = experiment_v2.run(pd.DataFrame(rows, columns=features.META), np.array(values), config)
     assert result["comparison"]["person"]["ensemble"]["macro_f1"] > 0.9
     assert result["comparison"]["person_limited"]["ensemble"]["macro_f1"] > 0.8
     assert result["shuffled_label_macro_f1"] < 0.25
-    counts = [np.sum(g["models"]["lda"]["confusion_matrix"]) for g in result["class_sets"].values()]
-    assert counts == [480, 480, 420]  # kümede olmayan sınıf puanlanmaz
+    matrix = result["comparison"]["person"]["ensemble"]["confusion_matrix"]
+    limited = result["comparison"]["person_limited"]["ensemble"]["confusion_matrix"]
+    assert np.sum(matrix) == 480
+    assert np.sum(limited) == 480 - 20 * 12  # kişinin tanındığı kayıtlar puanlanmaz
     assert "kullanılmadı" in to_markdown_v2(result)

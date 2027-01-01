@@ -15,6 +15,7 @@ import yaml
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -23,24 +24,21 @@ from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
 from mulakat_ml import ravdess
-from mulakat_ml.experiment import environment
+from mulakat_ml.experiment import CLASSES, environment
 from mulakat_ml.extract import OUTPUT
 from mulakat_ml.features import load_development, normalize_person, pick_calibration
 from mulakat_ml.summary import to_markdown_v2
 
-CLASS_ORDER = [
-    "neutral", "calm", "happy", "positive", "sad", "angry",
-    "fearful", "disgust", "surprised", "negative",
-]  # fmt: skip
-
 
 def fit(name: str, params: dict[str, Any], seed: int, x: np.ndarray, y: np.ndarray) -> Any:
     """Bütün modellerde sınıflara eşit ağırlık verilir."""
-    classes = len(np.unique(y))
     if name == "lda":
-        priors = np.full(classes, 1 / classes)
+        priors = np.full(len(CLASSES), 1 / len(CLASSES))
         lda = LinearDiscriminantAnalysis(solver="lsqr", priors=priors, **params)
         return make_pipeline(StandardScaler(), lda).fit(x, y)
+    if name == "logistic":
+        logistic = LogisticRegression(class_weight="balanced", **params)
+        return make_pipeline(StandardScaler(), logistic).fit(x, y)
     if name == "svm":
         svm = make_pipeline(StandardScaler(), SVC(class_weight="balanced", **params))
         return CalibratedClassifierCV(svm, ensemble=False).fit(x, y)
@@ -56,8 +54,8 @@ def fit(name: str, params: dict[str, Any], seed: int, x: np.ndarray, y: np.ndarr
 def cross_validate(
     train: np.ndarray, held_out: np.ndarray, labels: np.ndarray, folds: np.ndarray, config: dict
 ) -> dict[str, np.ndarray]:
-    """Her model için, kişiyi görmemiş katın olasılıkları ve dört modelin ortalaması."""
-    shape = (len(labels), len(np.unique(labels)))
+    """Her model için, kişiyi görmemiş katın olasılıkları ve bütün modellerin ortalaması."""
+    shape = (len(labels), len(CLASSES))
     result = {name: np.zeros(shape) for name in config["models"]}
     for fold in np.unique(folds):
         test = folds == fold
@@ -68,11 +66,9 @@ def cross_validate(
     return result
 
 
-def score(
-    labels: np.ndarray, probabilities: np.ndarray, meta: pd.DataFrame, classes: list[str]
-) -> dict[str, Any]:
+def score(labels: np.ndarray, probabilities: np.ndarray, meta: pd.DataFrame) -> dict[str, Any]:
     predicted = probabilities.argmax(axis=1)
-    indices = range(len(classes))
+    indices = range(len(CLASSES))
     precision, recall, f1, support = precision_recall_fscore_support(
         labels, predicted, labels=indices, average=None, zero_division=0
     )
@@ -95,28 +91,21 @@ def score(
                 "f1": float(f1[i]),
                 "support": int(support[i]),
             }
-            for i, label in enumerate(classes)
+            for i, label in enumerate(CLASSES)
         },
         "confusion_matrix": confusion_matrix(labels, predicted, labels=indices).tolist(),
     }
 
 
-def encode(emotions: pd.Series, groups: dict[str, str | None]) -> tuple[np.ndarray, list[str]]:
-    """Duyguları sınıflara çevirir; kümede yer almayanlar -1 olur."""
-    names = [groups.get(emotion, emotion) for emotion in emotions]
-    classes = sorted({name for name in names if name}, key=CLASS_ORDER.index)
-    return np.array([classes.index(name) if name else -1 for name in names]), classes
-
-
 def run(meta: pd.DataFrame, features: np.ndarray, config: dict[str, Any]) -> dict[str, Any]:
     actors, folds = meta["actor"].to_numpy(), meta["fold"].to_numpy()
     person = normalize_person(features, actors)
-    labels, classes = encode(meta["emotion"], {})
+    labels = meta["emotion"].map(CLASSES.index).to_numpy()
 
     def evaluate(train: np.ndarray, held_out: np.ndarray, scored: np.ndarray) -> dict[str, Any]:
         results = cross_validate(train, held_out, labels, folds, config)
         return {
-            name: score(labels[scored], values[scored], meta[scored], classes)
+            name: score(labels[scored], values[scored], meta[scored])
             for name, values in results.items()
         }
 
@@ -129,19 +118,6 @@ def run(meta: pd.DataFrame, features: np.ndarray, config: dict[str, Any]) -> dic
         "person": evaluate(person, person, everything),
         "person_limited": evaluate(person, limited, ~calibration),
     }
-
-    class_sets = {}
-    for name, groups in config["class_sets"].items():
-        target, names = encode(meta["emotion"], groups)
-        kept = target >= 0
-        results = cross_validate(person[kept], person[kept], target[kept], folds[kept], config)
-        class_sets[name] = {
-            "classes": names,
-            "models": {
-                model: score(target[kept], values, meta[kept], names)
-                for model, values in results.items()
-            },
-        }
 
     # Denetim: etiketler kişi içinde karıştırılınca sonuç şans düzeyine inmelidir.
     # Üreteç ortaktır; her kişide aynı sıra kullanılsaydı etiketler gerçekte karışmazdı.
@@ -161,7 +137,7 @@ def run(meta: pd.DataFrame, features: np.ndarray, config: dict[str, Any]) -> dic
             "held_out_test_actors": ravdess.SPLITS["test"],
         },
         "comparison": comparison,
-        "class_sets": class_sets,
+        "classes": CLASSES,
         "shuffled_label_macro_f1": float(
             f1_score(shuffled, control.argmax(axis=1), average="macro")
         ),

@@ -11,16 +11,15 @@ TURKISH = {
     "fearful": "Korkmuş",
     "disgust": "Tiksinmiş",
     "surprised": "Şaşkın",
-    "positive": "Olumlu",
-    "negative": "Olumsuz",
 }
 MODELS = {
     "majority": "En sık sınıf",
     "lda": "Doğrusal (LDA)",
     "random_forest": "Random Forest",
     "xgboost": "XGBoost",
+    "logistic": "Lojistik regresyon",
     "svm": "SVM",
-    "ensemble": "Dört modelin ortalaması",
+    "ensemble": "Beş modelin ortalaması",
 }
 
 FEATURES = {"frame": "Tek kare", "video_stats": "Video özeti"}
@@ -184,38 +183,23 @@ def to_markdown_v2(result: dict[str, Any]) -> str:
         f"Denetim: etiketler karıştırılınca doğrusal modelin macro-F1 değeri "
         f"{_number(result['shuffled_label_macro_f1'])} (şans düzeyi yaklaşık 0,125).",
         "",
-        "## Sınıf sayısının etkisi: macro-F1 (doğruluk)",
-        "",
-        *_table(
-            ["Sınıflar", *(MODELS[model] for model in result["comparison"]["raw"]), "En sık sınıf"],
-            [
-                [
-                    name,
-                    *(
-                        f"{_number(model['macro_f1'])} ({_number(model['accuracy'])})"
-                        for model in group["models"].values()
-                    ),
-                    _number(group["models"]["ensemble"]["majority_accuracy"]),
-                ]
-                for name, group in result["class_sets"].items()
-            ],
-        ),
         "Özellik ve yöntem aynı oyuncularla seçildiği için sonuçlar bir miktar iyimser olabilir; "
         "yansız sonuç ayrılmış test oyuncularıyla alınacaktır.",
         "",
     ]
-    for name, group in result["class_sets"].items():
-        best = group["models"]["ensemble"]
-        actors = best["actor_accuracy"].values()
-        labels = [TURKISH[label] for label in group["classes"]]
+    labels = [TURKISH[label] for label in result["classes"]]
+    for name in ("random_forest", "xgboost", "ensemble"):
+        model = result["comparison"]["person"][name]
+        actors = model["actor_accuracy"].values()
         lines += [
-            f"## {name}: dört modelin ortalaması",
+            f"## {MODELS[name]}",
             "",
-            f"Katlar arası macro-F1 sapması {_number(best['fold_macro_f1_std'])}; oyuncu başına "
-            f"doğruluk {_number(min(actors), 2)} ile {_number(max(actors), 2)} arasında.",
+            f"Kişiye göre düzeltilmiş özellikler. Katlar arası macro-F1 sapması "
+            f"{_number(model['fold_macro_f1_std'])}; oyuncu başına doğruluk "
+            f"{_number(min(actors), 2)} ile {_number(max(actors), 2)} arasında.",
             "",
             *_table(
-                ["Gerçek \\ Tahmin", *labels, "Precision", "Recall", "F1"],
+                ["Gerçek / tahmin", *labels, "Precision", "Recall", "F1"],
                 [
                     [
                         f"**{label}**",
@@ -223,7 +207,7 @@ def to_markdown_v2(result: dict[str, Any]) -> str:
                         *(_number(values[key], 2) for key in ("precision", "recall", "f1")),
                     ]
                     for label, row, values in zip(
-                        labels, best["confusion_matrix"], best["per_class"].values(), strict=True
+                        labels, model["confusion_matrix"], model["per_class"].values(), strict=True
                     )
                 ],
             ),

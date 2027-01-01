@@ -17,6 +17,7 @@ EMOTIONS = {
 }  # fmt: skip
 META = ["file", "actor", "emotion", "intensity", "fold"]
 FRAME_SIZE = np.array([1280, 720, 1280])  # z, x ile aynı ölçektedir
+TIME_PARTS = 4
 NOSE, RIGHT_EYE, LEFT_EYE = 1, 33, 263
 # Göz, kaş, dudak, burun, yanak ve yüz kenarından seyrek nokta kümesi
 POINTS = [
@@ -45,8 +46,10 @@ def head_pose(transforms: np.ndarray) -> np.ndarray:
 
 
 def summarize(frames: np.ndarray) -> np.ndarray:
-    """Ortalama, yayılım, alt ve üst değerler ile kareler arası ortalama değişim."""
-    change = np.abs(np.diff(frames, axis=0)) if len(frames) > 1 else np.zeros_like(frames)
+    """Ortalama, yayılım, uç değerler, kareler arası değişim ve dört zaman diliminin ortalaması."""
+    if len(frames) < TIME_PARTS:
+        raise ValueError("Özet için yeterli kare yok.")
+    change = np.abs(np.diff(frames, axis=0))
     return np.concatenate(
         [
             frames.mean(axis=0),
@@ -54,6 +57,8 @@ def summarize(frames: np.ndarray) -> np.ndarray:
             np.percentile(frames, 10, axis=0),
             np.percentile(frames, 90, axis=0),
             change.mean(axis=0),
+            # İfadenin zaman içindeki seyri
+            *(part.mean(axis=0) for part in np.array_split(frames, TIME_PARTS)),
         ]
     )
 
