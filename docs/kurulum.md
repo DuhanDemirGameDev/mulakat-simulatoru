@@ -96,6 +96,7 @@ Veri seti repoda yoktur. [Zenodo](https://zenodo.org/records/1188976) üzerinden
 | `running scripts is disabled` | Betiği yukarıdaki gibi `-ExecutionPolicy Bypass` ile çalıştırın; `pnpm` için `pnpm.cmd` yazın |
 | `failed to connect to the docker API` | Docker Desktop'ı açıp hazır olmasını bekleyin |
 | Port 5433 dolu | `docker ps` ile bakın. `compose.yaml` ve `.env` içindeki portu birlikte değiştirin, değişikliği commit etmeyin |
+| Veritabanı işlemleri 2 saniye gecikiyor | `.env` içindeki `DATABASE_URL` adresinde `localhost` yerine `127.0.0.1` yazın |
 | Port 8000 veya 5173 dolu | Önceki terminal açık kalmıştır; orada `Ctrl+C` |
 | Sayfada veritabanı "ulaşılamıyor" | `docker compose up -d --wait`, sonra "Yeniden dene" |
 | `database_url Field required` | `.env` oluşturulmamış; 3. adım |

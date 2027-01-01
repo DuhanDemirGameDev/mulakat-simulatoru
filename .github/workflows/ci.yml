@@ -15,7 +15,7 @@ concurrency:
 env:
   APP_ENV: test
   TEST_MODE: "true"
-  DATABASE_URL: postgresql+psycopg://mulakat:mulakat_local@localhost:5433/mulakat
+  DATABASE_URL: postgresql+psycopg://mulakat:mulakat_local@127.0.0.1:5433/mulakat
   UV_VERSION: 0.14.0
   UV_LOCKED: "1"
 

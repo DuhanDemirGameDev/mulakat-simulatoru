@@ -150,6 +150,8 @@ for (const width of [1440, 768, 375, 320]) {
     await navigateAccount(page, '/mulakat/yeni', 'Yeni Mülakat')
     await expect(page.getByRole('radio', { name: camera ? 'Kameralı ve sesli mülakat' : 'Yalnızca sesli mülakat' })).toBeChecked()
     await page.getByRole('link', { name: 'İptal', exact: true }).click()
+    // Mobil menü sayfa değişince kapanır; geçiş bitmeden açılmamalı.
+    await layout(page, 'Hoş geldiniz!')
     await navigateAccount(page, '/mulakat/yeni', 'Yeni Mülakat')
     await expect(page.getByRole('radio', { name: 'Yalnızca sesli mülakat' })).toBeChecked()
     await expect(page.getByLabel('Özgeçmiş seçimi')).toHaveValue('')

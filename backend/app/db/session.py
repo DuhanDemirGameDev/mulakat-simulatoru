@@ -4,13 +4,9 @@ from collections.abc import Iterator
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
-from sqlalchemy.orm import DeclarativeBase, Session
+from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-
-
-class Base(DeclarativeBase):
-    """Bütün tablo modellerinin ortak tabanı."""
 
 
 @lru_cache
