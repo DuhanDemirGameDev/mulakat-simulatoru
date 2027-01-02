@@ -19,6 +19,7 @@ const draw = { clearRect: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(), arc: vi.
 const getUserMedia = vi.fn<(constraints: MediaStreamConstraints) => Promise<MediaStream>>()
 const enumerateDevices = vi.fn<() => Promise<Partial<MediaDeviceInfo>[]>>()
 const originalMedia = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices')
+const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 const scheduledFrames = new Map<number, FrameRequestCallback>()
 
 function mockCamera(deviceId = 'front') {
@@ -63,6 +64,9 @@ afterEach(() => {
   cleanup()
   if (originalMedia) Object.defineProperty(navigator, 'mediaDevices', originalMedia)
   else Reflect.deleteProperty(navigator, 'mediaDevices')
+  if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard)
+  else Reflect.deleteProperty(navigator, 'clipboard')
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
 })
@@ -191,6 +195,71 @@ test('çıkarım hatası kamerayı ve modeli kapatır', async () => {
   expect(video.srcObject).toBeNull()
   expect(close).toHaveBeenCalledOnce()
   expect(scheduledFrames.size).toBe(0)
+})
+
+test('canlı ölçümler yüz kaybında ve kamera yeniden başlatıldığında temizlenir', async () => {
+  getUserMedia.mockResolvedValueOnce(mockCamera().stream).mockResolvedValueOnce(mockCamera().stream)
+  detectForVideo.mockReturnValueOnce({
+    faceLandmarks: [[{ x: 0.31, y: 0.3 }, { x: 0.65, y: 0.32 }, { x: 0.5, y: 0.67 }]],
+    facialTransformationMatrixes: [{ rows: 4, columns: 4, data: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, -40, 1] }],
+    faceBlendshapes: [{ categories: [{ categoryName: 'jawOpen', score: 0.36 }] }],
+  })
+  await openDemo()
+  expect(screen.getByRole('button', { name: 'JSON Kopyala' })).toBeDisabled()
+  startCamera()
+  const video = await readyVideo()
+  frame(video, 100, 0.1)
+  expect(screen.getByText('Karşıya dönük')).toBeVisible()
+  expect(screen.getByText('Yüz kadraj içinde')).toBeVisible()
+  expect(screen.getByLabelText('Yüz görünürlük oranı')).toHaveTextContent('%100')
+  expect(screen.getByRole('meter', { name: 'jawOpen' })).toBeVisible()
+
+  frame(video, 200, 0.2)
+  expect(faceStatus()).toHaveTextContent('Yüz bulunamadı')
+  expect(screen.getByLabelText('Yatay dönüş (Yaw) açısı')).toHaveTextContent('—')
+  expect(screen.getByLabelText('Yüz görünürlük oranı')).toHaveTextContent('—')
+  expect(screen.queryByRole('meter', { name: 'jawOpen' })).not.toBeInTheDocument()
+
+  stopCamera()
+  startCamera()
+  await readyVideo()
+  expect(faceStatus()).toHaveTextContent('Kare bekleniyor')
+  expect(screen.getByLabelText('Yatay dönüş (Yaw) açısı')).toHaveTextContent('—')
+  expect(screen.getByRole('button', { name: 'JSON Kopyala' })).toBeDisabled()
+})
+
+test('beş saniyelik JSON yalnızca istekle kopyalanır ve durdurmada temizlenir', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] })
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
+  getUserMedia.mockResolvedValueOnce(mockCamera().stream).mockResolvedValueOnce(mockCamera().stream)
+  await openDemo()
+  startCamera()
+  const video = await readyVideo()
+  frame(video, 100, 0.1)
+  frame(video, 600, 0.6)
+  const copyButton = screen.getByRole('button', { name: 'JSON Kopyala' })
+  expect(copyButton).toBeDisabled()
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+  expect(copyButton).toBeEnabled()
+  expect(writeText).not.toHaveBeenCalled()
+  fireEvent.click(copyButton)
+  expect(await screen.findByText('JSON panoya kopyalandı.')).toBeVisible()
+  const [code] = writeText.mock.calls.at(0) ?? []
+  expect(screen.getByLabelText('JSON ölçüm özeti').textContent).toBe(code)
+  expect(JSON.parse(code ?? '{}')).toMatchObject({ window_duration_ms: 5000, analyzed_count: 2, valid_count: 0, face_visibility_ratio: null })
+
+  writeText.mockRejectedValueOnce(new Error('clipboard denied'))
+  fireEvent.click(copyButton)
+  expect(await screen.findByText(/Panoya kopyalanamadı/)).toBeVisible()
+
+  stopCamera()
+  expect(screen.queryByLabelText('JSON ölçüm özeti')).not.toBeInTheDocument()
+  startCamera()
+  await readyVideo()
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000) })
+  const next = screen.getByLabelText('JSON ölçüm özeti').textContent
+  expect(JSON.parse(next ?? '{}')).toMatchObject({ analyzed_count: 0, face_detection_ratio: null })
 })
 
 test('durdurma ve gezinme kamerayı, bekleyen kareyi ve modeli kapatır', async () => {

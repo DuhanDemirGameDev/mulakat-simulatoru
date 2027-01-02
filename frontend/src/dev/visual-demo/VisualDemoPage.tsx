@@ -11,6 +11,7 @@ import { deviceErrors, useMediaDevice } from '@/interview/preparation/useMediaDe
 import { cn } from '@/lib/utils'
 
 import { useFaceTracking } from './useFaceTracking'
+import { BlendshapePanel, MeasurementSummaryPanel, VisualMetricsPanels } from './VisualMetricsPanels'
 
 export function VisualDemoPage() {
   const { state, devices, start, stop } = useMediaDevice('video')
@@ -24,7 +25,10 @@ export function VisualDemoPage() {
     setTrackingError(message)
     stop()
   }, [stop])
-  const { videoRef, canvasRef, ready, face } = useFaceTracking(stream, onTrackingFailure)
+  const { videoRef, canvasRef, ready, snapshot } = useFaceTracking(stream, onTrackingFailure)
+  const face = snapshot?.face ?? null
+  const measurements = snapshot?.measurements ?? null
+  const summary = snapshot?.summary ?? null
 
   const selectedDevice = state.status === 'active' && devices.some((device) => device.deviceId === state.deviceId)
     ? state.deviceId : ''
@@ -45,44 +49,44 @@ export function VisualDemoPage() {
         </span>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Görsel Analiz Demosu</h1>
         <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Kameranızı açarak yüz noktalarını canlı önizlemede görün.
+          Kamera görüntüsünden baş yönü, kadraj ve yüz hareketleri ölçülür. Duygu çıkarımı yapılmaz.
         </p>
       </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-        <Card className="min-w-0">
-          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">Kamera Önizlemesi</h2>
-            <span role="status" aria-label="Kamera durumu">
-              <Badge variant={stream ? 'success' : requesting ? 'info' : 'default'}>{cameraStatus}</Badge>
-            </span>
-          </CardHeader>
-          <CardContent>
-            {stream ? (
-              <div className="overflow-hidden rounded-control bg-foreground">
-                <div className="relative -scale-x-100">
-                  <video ref={videoRef} autoPlay muted playsInline aria-label="Canlı kamera önizlemesi"
-                    className="block h-auto w-full [aspect-ratio:auto_16/9]" />
-                  <canvas ref={canvasRef} aria-hidden="true"
-                    className={cn('pointer-events-none absolute inset-0 size-full', !showLandmarks && 'invisible')} />
-                </div>
-              </div>
-            ) : (
-              <div className="grid aspect-video min-h-40 content-center justify-items-center gap-3 rounded-control border border-dashed border-border bg-background p-4 text-center">
-                <CameraOff aria-hidden="true" className="size-7 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
-                  {requesting ? 'Tarayıcıdaki kamera izni isteğini yanıtlayın.' : 'Önizleme için kamerayı başlatın.'}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="grid min-w-0 gap-4">
+          <Card className="min-w-0">
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">Kamera Önizlemesi</h2>
+              <span role="status" aria-label="Kamera durumu">
+                <Badge variant={stream ? 'success' : requesting ? 'info' : 'default'}>{cameraStatus}</Badge>
+              </span>
+            </CardHeader>
+            <CardContent>
+              {stream ? (
+                <div className="overflow-hidden rounded-control bg-foreground">
+                  <div className="relative -scale-x-100">
+                    <video ref={videoRef} autoPlay muted playsInline aria-label="Canlı kamera önizlemesi"
+                      className="block h-auto w-full [aspect-ratio:auto_16/9]" />
+                    <canvas ref={canvasRef} aria-hidden="true"
+                      className={cn('pointer-events-none absolute inset-0 size-full', !showLandmarks && 'invisible')} />
+                  </div>
+                </div>
+              ) : (
+                <div className="grid aspect-video min-h-40 content-center justify-items-center gap-3 rounded-control border border-dashed border-border bg-background p-4 text-center">
+                  <CameraOff aria-hidden="true" className="size-7 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
+                    {requesting ? 'Tarayıcıdaki kamera izni isteğini yanıtlayın.' : 'Önizleme için kamerayı başlatın.'}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader><h2 className="text-lg font-semibold">Kamera ve Takip</h2></CardHeader>
             <CardContent className="grid min-w-0 gap-4">
-              <div className="grid gap-2">
+              <div className="grid gap-2 sm:grid-cols-2">
                 <Button className="min-h-11" disabled={!!stream || requesting} onClick={() => startCamera()}>
                   <Camera aria-hidden="true" /> Kamerayı Başlat
                 </Button>
@@ -140,6 +144,12 @@ export function VisualDemoPage() {
             Kamera görüntüsü bu tarayıcıda işlenir. Görüntü kaydedilmez veya gönderilmez.
           </p>
         </div>
+        <VisualMetricsPanels measurements={measurements} performance={snapshot?.performance} ready={ready} summary={summary} />
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <BlendshapePanel scores={measurements?.blendshapes} />
+        <MeasurementSummaryPanel key={ready ? 'active' : 'inactive'} summary={summary} ready={ready} />
       </div>
     </main>
   )

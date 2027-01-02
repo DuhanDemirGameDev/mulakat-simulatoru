@@ -1,36 +1,53 @@
-import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision'
+import type { FaceLandmarker, FaceLandmarkerResult } from '@mediapipe/tasks-vision'
+
+import type { InferenceTiming, PreviewTiming } from './measurementWindow'
 
 const inferenceIntervalMs = 100
 
 export function trackVideoFrames(
   video: HTMLVideoElement,
   landmarker: FaceLandmarker,
-  onLandmarks: (points: readonly NormalizedLandmark[]) => void,
-  onError: () => void,
+  callbacks: {
+    onPreview: (timing: PreviewTiming) => void
+    onInference: (result: FaceLandmarkerResult, timing: InferenceTiming) => void
+    onError: () => void
+  },
 ) {
   const useVideoCallback = typeof video.requestVideoFrameCallback === 'function'
     && typeof video.cancelVideoFrameCallback === 'function'
   let callbackId = 0
   let stopped = false
   let lastInference = -Infinity
-  let lastMediaTime = -Infinity
+  let lastInferredFrame = -Infinity
+  let lastPresentedCount = 0
 
   function schedule() {
     callbackId = useVideoCallback
-      ? video.requestVideoFrameCallback((now, frame) => processFrame(now, frame.mediaTime))
-      : window.requestAnimationFrame((now) => processFrame(now, video.currentTime))
+      ? video.requestVideoFrameCallback((now, frame) => processFrame(now, frame.mediaTime, frame.presentedFrames))
+      : window.requestAnimationFrame((now) => {
+          const quality = video.getVideoPlaybackQuality?.()
+          const count = quality ? quality.totalVideoFrames - quality.droppedVideoFrames : 0
+          processFrame(now, video.currentTime, count)
+        })
   }
 
-  function processFrame(now: number, mediaTime: number) {
+  function processFrame(now: number, mediaTime: number, presentedCount: number) {
     if (stopped) return
+    if (presentedCount > lastPresentedCount) {
+      lastPresentedCount = presentedCount
+      callbacks.onPreview({ timeMs: now, presentedCount })
+    }
+    const frame = presentedCount > 0 ? presentedCount : mediaTime
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth && video.videoHeight
-      && mediaTime !== lastMediaTime && now - lastInference >= inferenceIntervalMs) {
-      lastMediaTime = mediaTime
+      && frame !== lastInferredFrame && now - lastInference >= inferenceIntervalMs) {
+      lastInferredFrame = frame
       lastInference = now
       try {
-        onLandmarks(landmarker.detectForVideo(video, now).faceLandmarks[0] ?? [])
+        const start = performance.now()
+        const result = landmarker.detectForVideo(video, now)
+        callbacks.onInference(result, { timeMs: now, durationMs: performance.now() - start })
       } catch {
-        onError()
+        callbacks.onError()
         return
       }
     }

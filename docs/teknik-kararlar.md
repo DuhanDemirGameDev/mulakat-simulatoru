@@ -40,6 +40,7 @@ Tarih: 26.12.2026
 | K-14 | 01.01.2027 | Puan yalnız içerik ölçütlerinde, isteğe bağlı (0-100). Genel içerik puanı saklanmaz, ölçütlerden hesaplanır | Ses ve görüntü göstergeleri puan değildir; iki yerde tutulan puan tutarsız olabilir | SDD 5.13 |
 | K-15 | 01.01.2027 | Erken bitirilen görüşme `IPTAL` durumunda, nedeni `phase` alanında | SDD erken biteni tamamlanmış değerlendirme olarak göstermiyor | Yok |
 | K-16 | 02.01.2027 | Tarayıcı, Face Landmarker modelini ve paketle aynı sürümdeki Vision WASM dosyalarını kendi kökeninden yükler | Sabit paket sürümü ve RAVDESS SHA-256 kaydı, varlık kurulumunun tekrarlanabilmesini sağlar. [MP-P01 kurulumu](mediapipe-kurulum.md) | Yok |
+| K-17 | 02.01.2027 | Geliştirme demosu baş yönünü, nokta temelli kadrajı ve yaklaşık 5 saniyelik ölçüm özetini yerel olarak gösterir | Geometri eşikleri ve `valid_count` ölçütü demo kapsamındadır. [MP-P03 ölçüm tanımları](mediapipe-kurulum.md#mp-p03--görsel-ölçümler-ve-yerel-json) | Yok |
 
 ## 3. Başlangıç performans hedefleri
 
