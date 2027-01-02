@@ -88,6 +88,10 @@ Diğer Unity sürümleri ve projeleri etkilenmez.
 
 Veri seti repoda yoktur. [Zenodo](https://zenodo.org/records/1188976) üzerinden indirilir veya özellik tablosu ekip içinde özel olarak paylaşılır. Klasörün tam yolu `RAVDESS_DIR` ile verilir. Ayrıntı: [ml/README.md](../ml/README.md)
 
+## 8. Tarayıcıda MediaPipe varlıkları
+
+Face Landmarker modelini ve yerel WASM dosyalarını hazırlamak için [MP-P01 kurulumunu](mediapipe-kurulum.md) izleyin.
+
 ## Sık karşılaşılan sorunlar
 
 | Belirti | Çözüm |

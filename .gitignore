@@ -41,6 +41,7 @@ unity/**/*.csproj
 unity/**/*.sln
 unity/**/*.slnx
 frontend/public/unity/
+frontend/public/mediapipe/
 
 # Editör ve işletim sistemi
 .idea/

@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.0",
+    "@mediapipe/tasks-vision": "1.5.0",
     "@radix-ui/react-checkbox": "^1.4.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
