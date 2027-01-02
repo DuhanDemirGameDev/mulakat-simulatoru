@@ -51,6 +51,12 @@ const Preview = import.meta.env.DEV
     })))
   : null
 
+const VisualDemo = import.meta.env.DEV
+  ? lazy(() => import('@/dev/visual-demo/VisualDemoPage').then(({ VisualDemoPage }) => ({
+      default: VisualDemoPage,
+    })))
+  : null
+
 const pageRoutes: RouteObject[] = [
   { path: '/', element: <App /> },
   {
@@ -72,6 +78,14 @@ const pageRoutes: RouteObject[] = [
     element: (
       <Suspense fallback={<p role="status" className="p-6">Tasarım sistemi yükleniyor…</p>}>
         <Preview />
+      </Suspense>
+    ),
+  }] : []),
+  ...(VisualDemo ? [{
+    path: '/gorsel-demo',
+    element: (
+      <Suspense fallback={<p role="status" className="p-6">Görsel analiz demosu yükleniyor…</p>}>
+        <VisualDemo />
       </Suspense>
     ),
   }] : []),

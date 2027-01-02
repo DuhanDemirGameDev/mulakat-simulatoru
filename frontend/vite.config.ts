@@ -3,7 +3,19 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), {
+    name: 'visual-demo-local-connections',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (/^\/gorsel-demo\/*$/i.test(request.url?.split('?', 1)[0] ?? '')) {
+          // Block SDK usage logging while allowing the local model and WASM requests.
+          response.setHeader('Content-Security-Policy', "connect-src 'self'")
+        }
+        next()
+      })
+    },
+  }],
   resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
   server: {
     port: 5173,

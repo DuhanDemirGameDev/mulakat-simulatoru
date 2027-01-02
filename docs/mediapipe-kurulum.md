@@ -50,3 +50,9 @@ RAVDESS v2 çıkarımı, Python'da `VIDEO` modunda tek yüz kullanır. Her üç 
 İlk pytest çalıştırmasında varsayılan Windows geçici dizinine erişim engeli nedeniyle iki testin kurulumu başarısız oldu. `--basetemp` ile yeni bir proje içi geçici dizin kullanıldığında 50 test geçti. `RAVDESS_DIR` tanımlı olmadığı için yerel veri seti doğrulaması her iki Python çalıştırmasında da atlandı. İlk Vitest çalıştırmasında 95 test geçti ve 4 test 5 saniye zaman aşımına uğradı. Aynı testler iki işçiyle 99/99 geçti.
 
 MediaPipe paketinin ESM dosyasına doğrudan erişimde Vite, pakette eksik olan kaynak eşlemesi için uyarı verdi. Deneysel `useModule=true` seçeneği Chromium ana iş parçacığında `ModuleFactory not set` hatası verdi. Kurulum, doğrulanmış klasik yükleyiciyi kullanır. pnpm, mevcut `openapi-typescript@7.13.0` için bakım modu uyarısı verdi.
+
+## MP-P02 — Canlı kamera demosu
+
+Varlıkları kurduktan sonra `pnpm --dir frontend dev` komutuyla Vite'ı başlatın ve [Görsel Analiz Demosu](http://localhost:5173/gorsel-demo) adresini açın. Kamerayı başlatıp tarayıcıdaki izni verin. Yüzünüzü kadraja alıp çıkararak durumun değiştiğini, pencereyi daraltarak noktaların önizlemeyle hizalı kaldığını doğrulayın. Birden fazla kamera varsa seçim listesini deneyin. Kamerayı durdurduğunuzda veya sayfadan ayrıldığınızda tarayıcının kamera göstergesinin söndüğünü kontrol edin.
+
+Geliştirme sunucusu demo sayfasında `connect-src 'self'` uygular. Tarayıcı modeli ve WASM dosyalarını aynı kökenden yükler ve SDK'nın harici kullanım ölçümü bağlantısını engeller. Video kareleri, yüz noktaları ve ifade katsayıları tarayıcı içinde işlenir. [MediaPipe gizlilik bildirimi](https://developers.google.com/edge/mediapipe/solutions/privacy)
