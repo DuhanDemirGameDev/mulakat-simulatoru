@@ -21,6 +21,7 @@ ml/data/
 ml/models/
 ml/runs/
 recordings/
+screenshots/
 *.wav
 *.mp3
 *.mp4
